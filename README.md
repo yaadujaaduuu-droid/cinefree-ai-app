@@ -1,5 +1,8 @@
 # CineFree AI — Mobile Phone App (Android & iPhone PWA)
 
+## 🚀 Live App Link (Seedha Phone Par Kholo)
+👉 **[https://yaadujaaduuu-droid.github.io/cinefree-ai-app/](https://yaadujaaduuu-droid.github.io/cinefree-ai-app/)**
+
 Yeh ek **installable mobile app (PWA)** hai — koi APK warning nahi, koi laptop/GPU nahi chahiye, 100% free!
 
 ## Phone par App Install karne ke 2 minute ka tarika
