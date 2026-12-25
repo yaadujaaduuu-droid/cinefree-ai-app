@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CineFree AI" />
+  <meta name="description" content="Free mobile HD AI video & Reels app. Create 9:16/16:9 HD videos with free AI images or launch live ZeroGPU AI video models." />
+  <title>CineFree AI — Mobile HD Video App</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --elev: #12151b;
+      --surface: #181c24;
+      --surface-2: #202530;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f6f8;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --accent: #f59e0b;
+      --accent-ink: #111317;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --success: #22c55e;
+      --danger: #ef4444;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      background-image: radial-gradient(circle at 50% -10%, rgba(245, 158, 11, 0.11), transparent 55%);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(74px + var(--safe-bot));
+      min-height: 100dvh;
+    }
+
+    /* Sticky Mobile Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(10px + var(--safe-top)) 16px 10px;
+      background: rgba(11, 13, 16, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .install-pill {
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: var(--accent-soft);
+      color: #fcd34d;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Content */
+    .main {
+      padding: 14px 14px 24px;
+      flex: 1;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    /* Preview Canvas Stage */
+    .stage-card {
+      background: #060709;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .stage-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #07080b;
+    }
+    .stage-box.landscape {
+      aspect-ratio: 16 / 9;
+      max-height: 240px;
+    }
+    .stage-box.square {
+      aspect-ratio: 1 / 1;
+      max-height: 300px;
+    }
+    .stage-box canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--elev);
+      border-top: 1px solid var(--border);
+    }
+
+    .play-fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 24px;
+    }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); }
+
+    /* Horizontal Scene Strip */
+    .scene-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .scene-strip::-webkit-scrollbar { display: none; }
+
+    .scene-pill {
+      position: relative;
+      width: 68px;
+      height: 86px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: var(--surface);
+      cursor: pointer;
+      padding: 0;
+    }
+    .scene-pill.active { border-color: var(--accent); }
+    .scene-pill img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scene-pill-num {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .scene-pill-dur {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      font-size: 9.5px;
+      background: rgba(0,0,0,0.72);
+      color: #fde68a;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .add-scene-pill {
+      width: 64px;
+      height: 86px;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(255,255,255,0.22);
+      background: var(--surface);
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Controls */
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus { border-color: var(--accent); }
+    textarea { resize: vertical; min-height: 92px; }
+
+    .seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg button.active { background: var(--elev); color: var(--text); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.5; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-block { width: 100%; }
+    .btn-sm { min-height: 36px; padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chip.active {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: var(--accent-soft);
+      color: #fcd34d;
+    }
+
+    /* Model Cards */
+    .model-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      color: var(--text);
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .model-item.active {
+      border-color: rgba(245, 158, 11, 0.6);
+      background: var(--accent-soft);
+    }
+    .model-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+    .model-name { font-weight: 600; font-size: 13.5px; }
+    .badge {
+      font-size: 10.5px;
+      font-family: ui-monospace, monospace;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+    }
+    .model-item.active .badge { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    /* Overlay */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 7, 9, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 10;
+    }
+    .overlay.show { display: flex; }
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(255,255,255,0.14);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 12px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .progress {
+      width: 190px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.12);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress > div { height: 100%; width: 0%; background: var(--accent); transition: width 0.15s; }
+
+    /* Gallery items */
+    .gal-card {
+      background: var(--elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .gal-card video { width: 100%; max-height: 340px; background: #000; display: block; }
+    .gal-body { padding: 12px; }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      background: rgba(14, 17, 22, 0.94);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + var(--safe-bot));
+      z-index: 40;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--accent); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background: #202530;
+      border: 1px solid rgba(255,255,255,0.16);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+      max-width: calc(100% - 32px);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .tool-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tool-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="6,4 20,12 6,20"></polygon>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CineFree AI</div>
+          <div class="brand-sub">Free Mobile HD Video Studio</div>
+        </div>
+      </div>
+      <button class="install-pill" id="installBtn">Install App</button>
+    </header>
+
+    <main class="main">
+      <!-- SCREEN 1: CREATE (REELS / HD STORYBOARD) -->
+      <section class="screen active" id="screen-create">
+        <div class="stage-card">
+          <div class="stage-box" id="stageBox">
+            <canvas id="canvas" width="720" height="1280"></canvas>
+            <div class="overlay" id="exportOverlay">
+              <div class="spinner"></div>
+              <div id="exportTitle" style="font-weight:600; font-size:14px;">Exporting HD Video…</div>
+              <div class="progress"><div id="exportBar"></div></div>
+              <div id="exportPct" class="mono mt-2">0%</div>
+            </div>
+          </div>
+          <div class="stage-controls">
+            <button class="play-fab" id="playBtn" aria-label="Play or pause preview">
+              <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"></polygon></svg>
+            </button>
+            <input type="range" id="scrubber" min="0" max="1000" value="0" aria-label="Timeline" />
+            <span class="mono" id="timeLabel">0.0s</span>
+          </div>
+        </div>
+
+        <!-- Scene Strip -->
+        <div class="card">
+          <div class="label-row">
+            <span>Scenes</span>
+            <span id="totalDurLabel" class="mono">10.5s total</span>
+          </div>
+          <div class="scene-strip" id="sceneStrip"></div>
+        </div>
+
+        <!-- Active Scene Editor -->
+        <div class="card">
+          <div class="label-row">
+            <span id="editSceneTitle">Edit Scene #1</span>
+            <button id="deleteSceneBtn" style="border:0;background:transparent;color:#fca5a5;font-size:11.5px;font-weight:600;cursor:pointer;">Delete</button>
+          </div>
+
+          <input type="text" id="scPrompt" placeholder="Free AI image prompt (e.g., Sunset over Mumbai beach)…" />
+          <div class="grid-2 mt-2">
+            <button class="btn btn-sm" id="genAiImgBtn">✨ Free AI Image</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              📷 Phone Photo
+              <input type="file" id="photoInput" accept="image/*" style="display:none;" />
+            </label>
+          </div>
+          <div id="cooldownNote" class="muted mt-2" style="font-size:11px; min-height:14px;"></div>
+
+          <input type="text" id="scCaption" class="mt-2" placeholder="Video subtitle / caption (optional)…" />
+
+          <div class="grid-2 mt-2">
+            <select id="scMotion" aria-label="Camera motion">
+              <option value="zoom-in">Zoom In</option>
+              <option value="zoom-out">Zoom Out</option>
+              <option value="pan-left">Pan Left</option>
+              <option value="pan-right">Pan Right</option>
+              <option value="drift">Slow Drift</option>
+            </select>
+            <select id="scDuration" aria-label="Scene duration">
+              <option value="2.5">2.5 sec</option>
+              <option value="3">3.0 sec</option>
+              <option value="3.5">3.5 sec</option>
+              <option value="4">4.0 sec</option>
+              <option value="5">5.0 sec</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Format & Style -->
+        <div class="card">
+          <div class="label-row"><span>Format &amp; Cinema Look</span></div>
+          <div class="seg" id="formatSeg">
+            <button data-fmt="9:16" class="active">9:16 Reels</button>
+            <button data-fmt="16:9">16:9 HD</button>
+            <button data-fmt="1:1">1:1 Post</button>
+          </div>
+          <div class="grid-2 mt-2">
+            <select id="gradeSel" aria-label="Color grade">
+              <option value="cinema">Teal &amp; Orange</option>
+              <option value="golden">Golden Hour</option>
+              <option value="moody">Moody Film</option>
+              <option value="noir">Noir B&amp;W</option>
+              <option value="none">Original</option>
+            </select>
+            <select id="fxSel" aria-label="Effects">
+              <option value="dust">Floating Dust</option>
+              <option value="embers">Fire Embers</option>
+              <option value="rain">Cinema Rain</option>
+              <option value="snow">Soft Snow</option>
+              <option value="none">Clean (No FX)</option>
+            </select>
+          </div>
+          <div class="grid-2 mt-2">
+            <select id="qualitySel" aria-label="Export quality">
+              <option value="720">720p HD (Fast)</option>
+              <option value="1080" selected>1080p Full HD</option>
+            </select>
+            <select id="transSel" aria-label="Transition">
+              <option value="crossfade">Crossfade</option>
+              <option value="dip">Dip to Black</option>
+              <option value="zoom">Zoom Fade</option>
+            </select>
+          </div>
+
+          <button class="btn btn-primary btn-block mt-3" id="exportBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            Export HD Video (No Watermark)
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: REAL FREE AI VIDEO (ZEROGPU DIRECTOR) -->
+      <section class="screen" id="screen-ai">
+        <div class="card">
+          <div class="label-row">
+            <span>Free AI Video Models</span>
+            <span class="mono">Online · ZeroGPU</span>
+          </div>
+          <div id="modelList"></div>
+        </div>
+
+        <div class="card">
+          <div class="label-row">
+            <span>Video Prompt</span>
+            <button id="enhanceBtn" style="border:0;background:transparent;color:var(--accent);font-size:11.5px;font-weight:600;cursor:pointer;">Enhance ✨</button>
+          </div>
+          <textarea id="aiPrompt" placeholder="Example: Cinematic slow-motion shot of a royal tiger walking through misty green jungle at golden sunrise, crisp 4K…"></textarea>
+          <div class="chips mt-2" id="styleChips"></div>
+          <button class="btn btn-primary btn-block mt-3" id="openAiSpaceBtn">
+            Copy Prompt &amp; Generate Free ↗
+          </button>
+          <p class="muted mt-2" style="margin-bottom:0;">
+            Prompt automatically copy ho jayega aur selected free **Hugging Face ZeroGPU** app phone ke browser mein khul jayega — wahan bas paste karke HD AI video bana lo (no paid key needed).
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="label-row"><span>Quick Hinglish-Friendly Ideas</span></div>
+          <div class="chips" id="ideaChips"></div>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: GALLERY -->
+      <section class="screen" id="screen-gallery">
+        <div id="galleryList"></div>
+      </section>
+
+      <!-- SCREEN 4: FREE TOOLS & INSTALL -->
+      <section class="screen" id="screen-tools">
+        <div class="card">
+          <div class="label-row"><span>Install on Your Phone</span></div>
+          <p class="muted" style="margin-top:0;">Ise ek real mobile app ki tarah home screen par add karo:</p>
+          <button class="btn btn-primary btn-block" id="installCardBtn">Install CineFree AI App</button>
+          <p class="muted mt-2" style="margin-bottom:0; font-size:11.5px;">
+            <strong>Android Chrome:</strong> Menu (⋮) → <em>Install app</em> / <em>Add to Home screen</em>.<br/>
+            <strong>iPhone Safari:</strong> Share button (↑) → <em>Add to Home Screen</em>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="label-row"><span>More Free AI Video Sites</span></div>
+          <div class="tool-row">
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">Google Flow (Veo 3.1 Lite)</div>
+              <div class="muted">Free daily credits (~5 clips/day with sound)</div>
+            </div>
+            <a class="btn btn-sm" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+          <div class="tool-row">
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">Dreamina (Seedance)</div>
+              <div class="muted">Daily free credits for 720p clips</div>
+            </div>
+            <a class="btn btn-sm" href="https://dreamina.capcut.com/" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+          <div class="tool-row">
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">Lightricks LTX-2.5</div>
+              <div class="muted">Free HD AI video + audio (ZeroGPU)</div>
+            </div>
+            <a class="btn btn-sm" href="https://huggingface.co/spaces/Lightricks/LTX-2.5" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+          <div class="tool-row">
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">Wan 2.2 Lightning (I2V)</div>
+              <div class="muted">Animate any phone photo into smooth video</div>
+            </div>
+            <a class="btn btn-sm" href="https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="App navigation">
+      <button class="nav-btn active" data-screen="create">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+        <span>Create</span>
+      </button>
+      <button class="nav-btn" data-screen="ai">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2"></rect></svg>
+        <span>AI Video</span>
+      </button>
+      <button class="nav-btn" data-screen="gallery">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        <span>Gallery</span>
+      </button>
+      <button class="nav-btn" data-screen="tools">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg>
+        <span>Tools</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // Service worker registration for installable offline-ready PWA
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+
+    async function triggerInstall() {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+      } else {
+        showToast('Chrome: Menu ⋮ → Install app · iPhone Safari: Share ↑ → Add to Home Screen');
+      }
+    }
+
+    const $ = (id) => document.getElementById(id);
+    $('installBtn').addEventListener('click', triggerInstall);
+    $('installCardBtn').addEventListener('click', triggerInstall);
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._t);
+      t._t = setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // Bottom nav switching
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const s = btn.dataset.screen;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.screen').forEach((p) => p.classList.toggle('active', p.id === `screen-${s}`));
+        if (s === 'gallery') renderGallery();
+        if (s === 'create') drawFrame(playTime);
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+
+    // Data
+    const THEMES = [
+      { id: 'sunset', colors: ['#120e1e', '#5a243b', '#c95c2d', '#f5a623'] },
+      { id: 'aurora', colors: ['#07111a', '#0c2d3c', '#10b981', '#0ea5e9'] },
+      { id: 'desert', colors: ['#1f140d', '#7a3e1a', '#d97706', '#fde68a'] },
+      { id: 'cosmos', colors: ['#090c14', '#1d2d44', '#e07a5f', '#f4d35e'] },
+      { id: 'monsoon', colors: ['#0a0f18', '#16283d', '#06b6d4', '#f59e0b'] },
+    ];
+
+    const MODELS = [
+      { id: 'ltx-2.5', name: 'LTX-2.5 HD + Audio', badge: 'HD + Sound', url: 'https://huggingface.co/spaces/Lightricks/LTX-2.5', desc: 'Text & photo → crisp HD video with synchronized audio.' },
+      { id: 'ltx-2.3', name: 'LTX-2.3 Cinema HD', badge: '1536×1024', url: 'https://huggingface.co/spaces/Lightricks/LTX-2-3', desc: 'Widescreen or 9:16 vertical cinematic AI video.' },
+      { id: 'wan-2.2', name: 'Wan 2.2 Lightning', badge: 'Best I2V', url: 'https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster', desc: 'Upload any phone photo for smooth realistic motion.' },
+      { id: 'ltx-fast', name: 'LTX Distilled Fast', badge: 'Fast', url: 'https://huggingface.co/spaces/Lightricks/ltx-video-distilled', desc: 'Quicker renders when main queues are busy.' },
+    ];
+
+    const STYLES = [
+      { label: 'Cinematic 4K', suffix: ', shot on ARRI 35mm lens, shallow depth of field, dramatic volumetric light, smooth slow camera push-in, subtle film grain' },
+      { label: 'Drone Shot', suffix: ', smooth sweeping FPV drone aerial view, golden hour sunlight, misty mountains depth, ultra-crisp 4K detail' },
+      { label: 'Anime Film', suffix: ', theatrical anime style, painted luminous sky, vibrant light rays, fluid expressive motion' },
+      { label: 'Slow-Mo', suffix: ', ultra-slow motion 120fps footage, crisp flying droplets, moody ambient lighting, cinema lens bokeh' },
+      { label: 'Cyberpunk', suffix: ', rainy neon street at night, glowing amber and cyan reflections on wet road, tracking camera shot' },
+    ];
+
+    const IDEAS = [
+      'Drone shot over misty Kedarnath mountains at sunrise',
+      'Rainy Mumbai Marine Drive night lights reflecting on wet road',
+      'Hot masala chai pouring into kulhad in slow motion',
+      'Red sports car drifting on sunset coastal highway',
+      'Astronaut watching glowing twin moons rise over ice ridge'
+    ];
+
+    // State
+    let scenes = [
+      { id: 's1', prompt: 'Misty Himalayan mountain peaks at golden sunrise, cinematic clouds', caption: 'Sapne bade dekho', motion: 'zoom-in', duration: 3.5, theme: 'sunset', imgUrl: null, imgEl: null, loading: false },
+      { id: 's2', prompt: 'Starry night sky with glowing emerald northern lights over calm lake', caption: 'Har kadam ek nayi kahani', motion: 'pan-right', duration: 3.5, theme: 'aurora', imgUrl: null, imgEl: null, loading: false },
+      { id: 's3', prompt: 'Golden desert dunes at dusk with warm glowing horizon', caption: 'Made free · CineFree AI', motion: 'zoom-out', duration: 3.5, theme: 'desert', imgUrl: null, imgEl: null, loading: false },
+    ];
+    let activeIdx = 0;
+    let format = '9:16';
+    let playing = false;
+    let playTime = 0;
+    let lastTs = 0;
+    let rafId = null;
+    let lastPollAt = 0;
+    let cooldownTimer = null;
+    let gallery = [];
+    let selectedModel = MODELS[0];
+    let selectedStyle = null;
+
+    const particles = Array.from({ length: 58 }, () => ({
+      x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 2,
+      vx: (Math.random() - 0.5) * 0.03, vy: 0.02 + Math.random() * 0.14, a: 0.25 + Math.random() * 0.55
+    }));
+
+    function getTotalDur() { return Math.max(0.1, scenes.reduce((s, x) => s + Number(x.duration), 0)); }
+
+    function themeGrad(id) {
+      const th = THEMES.find((x) => x.id === id) || THEMES[0];
+      return `linear-gradient(155deg, ${th.colors[0]}, ${th.colors[1]}, ${th.colors[2]})`;
+    }
+
+    function renderSceneStrip() {
+      const strip = $('sceneStrip');
+      strip.innerHTML = '';
+      scenes.forEach((sc, i) => {
+        const b = document.createElement('button');
+        b.className = `scene-pill ${i === activeIdx ? 'active' : ''}`;
+        b.style.background = themeGrad(sc.theme);
+        b.innerHTML = `
+          ${sc.imgUrl ? `<img src="${sc.imgUrl}" alt="Scene ${i + 1}" />` : ''}
+          <span class="scene-pill-num">${i + 1}</span>
+          <span class="scene-pill-dur">${sc.duration}s</span>
+        `;
+        b.addEventListener('click', () => {
+          activeIdx = i;
+          playTime = scenes.slice(0, i).reduce((sum, x) => sum + Number(x.duration), 0);
+          renderSceneStrip();
+          syncEditor();
+          drawFrame(playTime);
+          updateTimeline();
+        });
+        strip.appendChild(b);
+      });
+
+      const add = document.createElement('button');
+      add.className = 'add-scene-pill';
+      add.innerHTML = `<span style="font-size:20px;line-height:1;">+</span><span>Add</span>`;
+      add.addEventListener('click', () => {
+        scenes.push({
+          id: Math.random().toString(36).slice(2, 8),
+          prompt: 'Golden sunset over ocean waves, cinematic warm glow',
+          caption: '',
+          motion: 'zoom-in',
+          duration: 3.5,
+          theme: THEMES[scenes.length % THEMES.length].id,
+          imgUrl: null, imgEl: null, loading: false
+        });
+        activeIdx = scenes.length - 1;
+        renderSceneStrip();
+        syncEditor();
+        updateTimeline();
+      });
+      strip.appendChild(add);
+      $('totalDurLabel').textContent = `${getTotalDur().toFixed(1)}s total`;
+    }
+
+    function syncEditor() {
+      const sc = scenes[activeIdx];
+      if (!sc) return;
+      $('editSceneTitle').textContent = `Edit Scene #${activeIdx + 1}`;
+      $('scPrompt').value = sc.prompt;
+      $('scCaption').value = sc.caption;
+      $('scMotion').value = sc.motion;
+      $('scDuration').value = String(sc.duration);
+      $('genAiImgBtn').disabled = sc.loading;
+      $('genAiImgBtn').textContent = sc.loading ? 'Generating…' : '✨ Free AI Image';
+      $('deleteSceneBtn').style.visibility = scenes.length > 1 ? 'visible' : 'hidden';
+    }
+
+    $('scPrompt').addEventListener('input', (e) => { scenes[activeIdx].prompt = e.target.value; });
+    $('scCaption').addEventListener('input', (e) => { scenes[activeIdx].caption = e.target.value; drawFrame(playTime); });
+    $('scMotion').addEventListener('change', (e) => { scenes[activeIdx].motion = e.target.value; drawFrame(playTime); });
+    $('scDuration').addEventListener('change', (e) => {
+      scenes[activeIdx].duration = parseFloat(e.target.value);
+      renderSceneStrip();
+      updateTimeline();
+    });
+    $('deleteSceneBtn').addEventListener('click', () => {
+      if (scenes.length <= 1) return;
+      scenes.splice(activeIdx, 1);
+      activeIdx = Math.max(0, Math.min(activeIdx, scenes.length - 1));
+      playTime = Math.min(playTime, getTotalDur());
+      renderSceneStrip();
+      syncEditor();
+      drawFrame(playTime);
+    });
+
+    // Phone photo upload
+    $('photoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const sc = scenes[activeIdx];
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          sc.imgUrl = reader.result;
+          sc.imgEl = img;
+          sc.loading = false;
+          renderSceneStrip();
+          syncEditor();
+          drawFrame(playTime);
+          showToast('Photo added!');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // Free Pollinations AI image (verified 200 OK, no key, 1 / 45s)
+    $('genAiImgBtn').addEventListener('click', () => {
+      const sc = scenes[activeIdx];
+      const elapsed = Math.floor((Date.now() - lastPollAt) / 1000);
+      const waitLeft = 45 - elapsed;
+      if (lastPollAt > 0 && waitLeft > 0) {
+        showToast(`Wait ${waitLeft}s for next free AI image (ya Phone Photo daalo!)`);
+        return;
+      }
+      const prompt = (sc.prompt || 'cinematic golden sunset mountains').trim();
+      const w = format === '9:16' ? 432 : format === '1:1' ? 640 : 768;
+      const h = format === '9:16' ? 768 : format === '1:1' ? 640 : 432;
+      const seed = Math.floor(Math.random() * 999999);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+
+      sc.loading = true;
+      lastPollAt = Date.now();
+      startCooldown();
+      syncEditor();
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        sc.imgUrl = url;
+        sc.imgEl = img;
+        sc.loading = false;
+        renderSceneStrip();
+        syncEditor();
+        drawFrame(playTime);
+        showToast('Free AI scene image ready!');
+      };
+      img.onerror = () => {
+        sc.loading = false;
+        syncEditor();
+        showToast('Internet check karo ya cooldown ke baad try karo');
+      };
+      img.src = url;
+    });
+
+    function startCooldown() {
+      clearInterval(cooldownTimer);
+      cooldownTimer = setInterval(() => {
+        const left = 45 - Math.floor((Date.now() - lastPollAt) / 1000);
+        if (left > 0) {
+          $('cooldownNote').textContent = `Next free AI image in ${left}s (Phone photos work anytime).`;
+        } else {
+          $('cooldownNote').textContent = '';
+          clearInterval(cooldownTimer);
+        }
+      }, 500);
+    }
+
+    // Format sizing
+    function getDims() {
+      const q = $('qualitySel').value === '1080';
+      if (format === '9:16') return q ? [1080, 1920] : [720, 1280];
+      if (format === '16:9') return q ? [1920, 1080] : [1280, 720];
+      return q ? [1080, 1080] : [720, 720];
+    }
+
+    function applyFormat() {
+      const box = $('stageBox');
+      box.classList.remove('landscape', 'square');
+      if (format === '16:9') box.classList.add('landscape');
+      if (format === '1:1') box.classList.add('square');
+      const [w, h] = getDims();
+      const c = $('canvas');
+      c.width = w; c.height = h;
+      drawFrame(playTime);
+    }
+
+    document.querySelectorAll('#formatSeg button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        format = btn.dataset.fmt;
+        document.querySelectorAll('#formatSeg button').forEach((b) => b.classList.toggle('active', b === btn));
+        applyFormat();
+      });
+    });
+
+    ['gradeSel', 'fxSel', 'qualitySel', 'transSel'].forEach((id) => {
+      $(id).addEventListener('change', applyFormat);
+    });
+
+    // Canvas Rendering
+    function drawBg(ctx, w, h, id, p) {
+      const th = THEMES.find((x) => x.id === id) || THEMES[0];
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, th.colors[0]); g.addColorStop(0.52, th.colors[1]); g.addColorStop(1, th.colors[2]);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      const cx = w * (0.3 + 0.4 * p), cy = h * (id === 'aurora' ? 0.28 : 0.42);
+      const orb = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * 0.5);
+      orb.addColorStop(0, th.colors[3] + '88'); orb.addColorStop(0.4, th.colors[2] + '30'); orb.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb; ctx.fillRect(0, 0, w, h);
+      const shift = (p - 0.5) * w * 0.1;
+      for (let l = 0; l < 3; l++) {
+        const yb = h * (0.62 + l * 0.1), amp = h * (0.075 - l * 0.015);
+        ctx.fillStyle = `rgba(6,8,12,${0.32 + l * 0.24})`;
+        ctx.beginPath(); ctx.moveTo(0, h);
+        for (let i = 0; i <= 14; i++) ctx.lineTo((i / 14) * w, yb + Math.sin(i * 0.9 + l * 2.2 + shift * 0.012 * (l + 1)) * amp);
+        ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+      }
+    }
+
+    function drawSingle(ctx, w, h, sc, p, extra = 1, alpha = 1) {
+      ctx.save(); ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      let s = 1.06 * extra, tx = 0, ty = 0;
+      if (sc.motion === 'zoom-in') s *= 1 + p * 0.12;
+      else if (sc.motion === 'zoom-out') s *= 1.13 - p * 0.11;
+      else if (sc.motion === 'pan-left') { s *= 1.12; tx = (0.04 - p * 0.08) * w; }
+      else if (sc.motion === 'pan-right') { s *= 1.12; tx = (-0.04 + p * 0.08) * w; }
+      else if (sc.motion === 'drift') { s *= 1.09 + p * 0.05; tx = Math.sin(p * Math.PI) * w * 0.02; ty = -p * h * 0.02; }
+      ctx.translate(w / 2 + tx, h / 2 + ty); ctx.scale(s, s); ctx.translate(-w / 2, -h / 2);
+      if (sc.imgEl && sc.imgEl.complete && sc.imgEl.naturalWidth > 0) {
+        const fit = Math.max(w / sc.imgEl.naturalWidth, h / sc.imgEl.naturalHeight);
+        const dw = sc.imgEl.naturalWidth * fit, dh = sc.imgEl.naturalHeight * fit;
+        ctx.drawImage(sc.imgEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else {
+        drawBg(ctx, w, h, sc.theme, p);
+      }
+      ctx.restore();
+    }
+
+    function drawFrame(tSec) {
+      const c = $('canvas'), ctx = c.getContext('2d'), w = c.width, h = c.height;
+      ctx.clearRect(0, 0, w, h);
+      const tot = getTotalDur(), t = Math.max(0, Math.min(tot - 0.001, tSec));
+      let acc = 0, idx = 0;
+      for (let i = 0; i < scenes.length; i++) {
+        const d = Number(scenes[i].duration);
+        if (t < acc + d || i === scenes.length - 1) { idx = i; break; }
+        acc += d;
+      }
+      const sc = scenes[idx], d = Number(sc.duration), lt = t - acc, p = lt / d;
+      const td = Math.min(0.6, d * 0.25), tm = $('transSel').value;
+      if (tm === 'dip' && (lt < td || d - lt < td)) {
+        const f = lt < td ? lt / td : (d - lt) / td;
+        drawSingle(ctx, w, h, sc, p); ctx.fillStyle = `rgba(0,0,0,${1 - f})`; ctx.fillRect(0, 0, w, h);
+      } else if (idx < scenes.length - 1 && d - lt < td) {
+        const b = 1 - (d - lt) / td;
+        drawSingle(ctx, w, h, sc, p, tm === 'zoom' ? 1 + b * 0.08 : 1, 1);
+        drawSingle(ctx, w, h, scenes[idx + 1], 0, tm === 'zoom' ? 1.06 - b * 0.06 : 1, b);
+      } else {
+        drawSingle(ctx, w, h, sc, p);
+      }
+
+      const gr = $('gradeSel').value;
+      if (gr === 'cinema') {
+        ctx.save(); ctx.globalCompositeOperation = 'soft-light';
+        const gg = ctx.createLinearGradient(0, 0, w, h);
+        gg.addColorStop(0, 'rgba(14,116,144,0.34)'); gg.addColorStop(1, 'rgba(245,158,11,0.36)');
+        ctx.fillStyle = gg; ctx.fillRect(0, 0, w, h); ctx.restore();
+      } else if (gr === 'golden') {
+        ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = 'rgba(251,191,36,0.22)'; ctx.fillRect(0, 0, w, h); ctx.restore();
+      } else if (gr === 'moody') {
+        ctx.fillStyle = 'rgba(10,14,24,0.26)'; ctx.fillRect(0, 0, w, h);
+      } else if (gr === 'noir') {
+        ctx.save(); ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h); ctx.restore();
+      }
+
+      const fx = $('fxSel').value;
+      if (fx !== 'none') {
+        ctx.save();
+        particles.forEach((pt, idx2) => {
+          const sp = fx === 'rain' ? 4.2 : fx === 'embers' ? -0.65 : fx === 'snow' ? 0.55 : 0.16;
+          const px = ((pt.x + tSec * pt.vx + 10) % 1) * w, py = ((pt.y + tSec * pt.vy * sp + 10) % 1) * h;
+          if (fx === 'rain') {
+            ctx.strokeStyle = `rgba(210,230,255,${pt.a * 0.42})`; ctx.lineWidth = Math.max(1, w / 650);
+            ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - w * 0.005, py + h * 0.032); ctx.stroke();
+          } else {
+            ctx.fillStyle = fx === 'embers' ? (idx2 % 2 ? `rgba(251,191,36,${pt.a})` : `rgba(249,115,22,${pt.a})`) : `rgba(255,255,255,${pt.a * 0.52})`;
+            ctx.beginPath(); ctx.arc(px, py, pt.s * (Math.min(w, h) / 480), 0, Math.PI * 2); ctx.fill();
+          }
+        });
+        ctx.restore();
+      }
+
+      // Subtle vignette
+      const v = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.34, w / 2, h / 2, Math.max(w, h) * 0.72);
+      v.addColorStop(0, 'transparent'); v.addColorStop(1, 'rgba(0,0,0,0.52)');
+      ctx.fillStyle = v; ctx.fillRect(0, 0, w, h);
+
+      if (sc.caption && sc.caption.trim()) {
+        const ca = Math.min(1, lt / 0.35, (d - lt) / 0.35);
+        ctx.save(); ctx.globalAlpha = ca;
+        const fs = Math.round(Math.min(w, h) * 0.062);
+        ctx.font = `700 ${fs}px -apple-system, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+        ctx.shadowColor = 'rgba(0,0,0,0.88)'; ctx.shadowBlur = Math.round(fs * 0.48);
+        ctx.fillStyle = '#fff';
+        ctx.fillText(sc.caption.trim(), w / 2, h - Math.round(h * 0.14), w * 0.86);
+        ctx.restore();
+      }
+    }
+
+    function updateTimeline() {
+      const tot = getTotalDur();
+      $('timeLabel').textContent = `${playTime.toFixed(1)}s`;
+      $('scrubber').value = Math.round((playTime / tot) * 1000);
+    }
+
+    function setPlayIcon(isPlaying) {
+      $('playIcon').innerHTML = isPlaying
+        ? '<rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect>'
+        : '<polygon points="6,4 20,12 6,20"></polygon>';
+    }
+
+    function tick(ts) {
+      if (!playing) return;
+      if (!lastTs) lastTs = ts;
+      playTime = (playTime + (ts - lastTs) / 1000) % getTotalDur();
+      lastTs = ts;
+      drawFrame(playTime);
+      updateTimeline();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    $('playBtn').addEventListener('click', () => {
+      playing = !playing;
+      setPlayIcon(playing);
+      if (playing) { lastTs = 0; rafId = requestAnimationFrame(tick); }
+      else cancelAnimationFrame(rafId);
+    });
+
+    $('scrubber').addEventListener('input', (e) => {
+      playTime = (e.target.value / 1000) * getTotalDur();
+      drawFrame(playTime);
+      updateTimeline();
+    });
+
+    // Export HD Video
+    $('exportBtn').addEventListener('click', async () => {
+      if (typeof MediaRecorder === 'undefined') {
+        showToast('Is browser mein video export supported nahi — Chrome/Safari use karo');
+        return;
+      }
+      playing = false; setPlayIcon(false); cancelAnimationFrame(rafId);
+      applyFormat();
+
+      const c = $('canvas'), fps = 30, tot = getTotalDur(), frames = Math.ceil(tot * fps);
+      const mime = ['video/mp4;codecs=avc1.42E01E', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      const ext = mime.includes('mp4') ? 'mp4' : 'webm';
+      const rec = new MediaRecorder(c.captureStream(fps), { ...(mime ? { mimeType: mime } : {}), videoBitsPerSecond: Math.max(c.width, c.height) >= 1920 ? 9000000 : 5500000 });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      const done = new Promise((res) => (rec.onstop = res));
+
+      $('exportOverlay').classList.add('show');
+      $('exportTitle').textContent = `Rendering ${c.width}×${c.height} ${ext.toUpperCase()}…`;
+      rec.start();
+      const t0 = performance.now();
+      for (let f = 0; f <= frames; f++) {
+        drawFrame(f / fps);
+        const pct = Math.min(100, Math.round((f / frames) * 100));
+        $('exportBar').style.width = `${pct}%`;
+        $('exportPct').textContent = `${pct}%`;
+        await new Promise((r) => setTimeout(r, Math.max(0, t0 + (f * 1000) / fps - performance.now())));
+      }
+      rec.stop();
+      await done;
+
+      const blob = new Blob(chunks, { type: mime || 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const filename = `cinefree_${c.width}x${c.height}_${Date.now()}.${ext}`;
+      gallery.unshift({ url, blob, filename, dims: `${c.width}×${c.height}`, dur: tot.toFixed(1), title: scenes[0].caption || scenes[0].prompt || 'HD Reel' });
+
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+
+      $('exportOverlay').classList.remove('show');
+      showToast('HD Video exported & Gallery mein save ho gaya!');
+      drawFrame(0);
+    });
+
+    // AI Video tab
+    function renderModels() {
+      const list = $('modelList');
+      list.innerHTML = '';
+      MODELS.forEach((m) => {
+        const b = document.createElement('button');
+        b.className = `model-item ${selectedModel.id === m.id ? 'active' : ''}`;
+        b.innerHTML = `<div class="model-head"><span class="model-name">${m.name}</span><span class="badge">${m.badge}</span></div><div class="muted">${m.desc}</div>`;
+        b.addEventListener('click', () => { selectedModel = m; renderModels(); });
+        list.appendChild(b);
+      });
+    }
+
+    STYLES.forEach((s) => {
+      const c = document.createElement('button');
+      c.className = 'chip';
+      c.textContent = s.label;
+      c.addEventListener('click', () => {
+        selectedStyle = selectedStyle === s ? null : s;
+        document.querySelectorAll('#styleChips .chip').forEach((el) => el.classList.toggle('active', selectedStyle && el.textContent === selectedStyle.label));
+      });
+      $('styleChips').appendChild(c);
+    });
+
+    IDEAS.forEach((idea) => {
+      const c = document.createElement('button');
+      c.className = 'chip';
+      c.textContent = idea;
+      c.addEventListener('click', () => { $('aiPrompt').value = idea; });
+      $('ideaChips').appendChild(c);
+    });
+
+    $('enhanceBtn').addEventListener('click', () => {
+      const raw = $('aiPrompt').value.trim();
+      if (!raw) return showToast('Pehle ek chhota idea likho');
+      const st = selectedStyle || STYLES[0];
+      if (!raw.toLowerCase().includes('lens')) {
+        $('aiPrompt').value = raw + st.suffix;
+        showToast(`Enhanced with ${st.label}!`);
+      }
+    });
+
+    $('openAiSpaceBtn').addEventListener('click', async () => {
+      const raw = $('aiPrompt').value.trim();
+      const finalPrompt = raw && selectedStyle && !raw.includes(selectedStyle.suffix.slice(2, 16)) ? raw + selectedStyle.suffix : raw;
+      if (finalPrompt) {
+        try { await navigator.clipboard.writeText(finalPrompt); } catch {}
+        showToast(`Prompt copied! Opening ${selectedModel.name}…`);
+      }
+      window.open(selectedModel.url, '_blank', 'noopener');
+    });
+
+    // Gallery
+    function renderGallery() {
+      const wrap = $('galleryList');
+      if (!gallery.length) {
+        wrap.innerHTML = `<div class="card" style="text-align:center; padding:32px 16px;">
+          <div style="font-weight:600; margin-bottom:4px;">Abhi koi video export nahi hua</div>
+          <div class="muted">Create tab mein jaakar apna pehla HD Reel export karo!</div>
+        </div>`;
+        return;
+      }
+      wrap.innerHTML = '';
+      gallery.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'gal-card';
+        card.innerHTML = `
+          <video src="${item.url}" controls playsinline></video>
+          <div class="gal-body">
+            <div style="font-weight:600; font-size:13.5px;">${item.title.slice(0, 60)}</div>
+            <div class="mono" style="margin:3px 0 10px;">${item.dims} · ${item.dur}s</div>
+            <div class="grid-2">
+              <button class="btn btn-sm share-btn">Share ↗</button>
+              <a class="btn btn-sm btn-primary" href="${item.url}" download="${item.filename}">Download</a>
+            </div>
+          </div>
+        `;
+        card.querySelector('.share-btn').addEventListener('click', async () => {
+          try {
+            const file = new File([item.blob], item.filename, { type: item.blob.type });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ files: [file], title: 'CineFree AI Video' });
+            } else {
+              showToast('Direct share supported nahi — Download button use karo');
+            }
+          } catch {}
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    // Boot
+    renderSceneStrip();
+    syncEditor();
+    renderModels();
+    applyFormat();
+    updateTimeline();
+  </script>
+</body>
+</html>

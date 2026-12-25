@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineFree AI Studio — Free HD AI Video Generator</title>
+  <meta name="description" content="Create free HD AI videos online using live open-source ZeroGPU models (LTX-2.5, LTX-2.3, Wan 2.2) and an instant browser-based HD Storyboard Video Studio." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --bg-elev: #12151a;
+      --surface: #181c22;
+      --surface-hover: #1f242c;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.12);
+      --accent-ink: #111317;
+      --success: #22c55e;
+      --success-soft: rgba(34, 197, 94, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    body {
+      background-image: radial-gradient(ellipse 80% 45% at 50% -15%, rgba(245, 158, 11, 0.08), transparent 70%);
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 16, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      display: grid;
+      place-items: center;
+      color: #111317;
+      font-weight: 700;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .nav-tab {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .nav-tab:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+    .status-chip.online .status-dot { background: var(--success); }
+    .status-chip.online { color: #bbf7d0; border-color: rgba(34, 197, 94, 0.25); background: var(--success-soft); }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .icon-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
+
+    /* Main Container */
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .panel-view { display: none; }
+    .panel-view.active { display: block; animation: fadeUp 0.22s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    .surface {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .field { margin-bottom: 16px; }
+    .field:last-child { margin-bottom: 0; }
+
+    /* Inputs */
+    textarea, input[type="text"], input[type="number"], input[type="password"], select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.16s, background 0.16s;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--accent);
+      background: #1c2129;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.5;
+    }
+
+    /* Segmented */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    .segmented.three { grid-template-columns: repeat(3, 1fr); }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--bg-elev);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.45);
+    }
+
+    /* Model Cards */
+    .model-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 440px) {
+      .model-list { grid-template-columns: 1fr; }
+    }
+
+    .model-card {
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .model-card:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .model-card.active {
+      background: var(--accent-soft);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .model-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .model-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .model-badge {
+      font-size: 10px;
+      font-family: var(--font-mono);
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.07);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .model-card.active .model-badge {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fcd34d;
+    }
+    .model-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+
+    /* Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .btn-ghost:hover:not(:disabled) { color: var(--text); background: rgba(255,255,255,0.05); }
+
+    .btn-block { width: 100%; padding: 12px 16px; font-size: 14px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .dropzone:hover, .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+    .dropzone img {
+      max-height: 150px;
+      max-width: 100%;
+      border-radius: 6px;
+      display: block;
+      margin: 0 auto 8px;
+    }
+    .dropzone-hint { font-size: 12px; color: var(--text-muted); }
+
+    /* Slider row */
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .mono-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text);
+      min-width: 38px;
+      text-align: right;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 6px 0;
+    }
+
+    /* Preview Stage */
+    .stage-wrap {
+      background: #07080a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #161920 0%, #07080a 80%);
+      overflow: hidden;
+    }
+
+    .stage-viewport.vertical {
+      aspect-ratio: 9 / 16;
+      max-height: 540px;
+      margin: 0 auto;
+    }
+
+    .stage-viewport video,
+    .stage-viewport canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .empty-stage {
+      text-align: center;
+      padding: 32px 24px;
+      max-width: 420px;
+    }
+
+    .empty-stage-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+    }
+
+    .empty-stage h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+    }
+
+    .empty-stage p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .stage-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elev);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Progress overlay */
+    .gen-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 8, 10, 0.88);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 10;
+    }
+    .gen-overlay.active { display: flex; }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 3px solid rgba(255,255,255,0.12);
+      border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+      margin-bottom: 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-track {
+      width: 100%;
+      max-width: 280px;
+      height: 5px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s;
+    }
+
+    /* Callout Banner */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: var(--accent-soft);
+      font-size: 12.5px;
+      color: #fde68a;
+      margin-top: 14px;
+    }
+    .banner.error {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: var(--danger-soft);
+      color: #fecaca;
+    }
+    .banner code {
+      font-family: var(--font-mono);
+      background: rgba(0,0,0,0.35);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 11.5px;
+    }
+
+    /* Storyboard scenes */
+    .scene-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 460px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .scene-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 78px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      transition: border-color 0.15s;
+    }
+    .scene-item.active { border-color: rgba(245, 158, 11, 0.55); }
+
+    .scene-thumb {
+      width: 78px;
+      height: 54px;
+      border-radius: 6px;
+      background: #0d1014;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      color: var(--text-dim);
+      font-size: 11px;
+      position: relative;
+      cursor: pointer;
+    }
+    .scene-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .scene-num {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+      background: rgba(0,0,0,0.72);
+      padding: 1px 4px;
+      border-radius: 3px;
+      color: #fff;
+    }
+
+    .scene-body input[type="text"] {
+      padding: 6px 8px;
+      font-size: 12px;
+      margin-bottom: 6px;
+      background: var(--bg-elev);
+    }
+
+    .scene-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .scene-meta select {
+      width: auto;
+      padding: 4px 6px;
+      font-size: 11.5px;
+      background: var(--bg-elev);
+    }
+
+    /* Gallery & Tools */
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .media-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .media-card video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #050608;
+      display: block;
+    }
+    .media-card-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .media-card-title { font-weight: 600; font-size: 13px; color: var(--text); }
+    .media-card-meta { font-size: 11.5px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f242c;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 120;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .tiny { font-size: 11px; color: var(--text-dim); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+            <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1>CineFree AI Studio</h1>
+          <div class="brand-sub">Free online HD AI video maker</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Studio modes">
+        <button class="nav-tab active" data-tab="ai-video" id="tab-ai-video" role="tab" aria-selected="true">AI Video (T2V / I2V)</button>
+        <button class="nav-tab" data-tab="storyboard" id="tab-storyboard" role="tab" aria-selected="false">HD Storyboard Studio</button>
+        <button class="nav-tab" data-tab="gallery" id="tab-gallery" role="tab" aria-selected="false">Gallery &amp; Free Tools</button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="status-chip" id="backendStatusChip" title="Local Python ZeroGPU bridge status">
+          <span class="status-dot"></span>
+          <span id="backendStatusText">Checking bridge…</span>
+        </div>
+        <button class="icon-btn" id="openSettingsBtn" title="Settings (Optional free HF Token)" aria-label="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: REAL FREE AI VIDEO -->
+    <section class="panel-view active" id="view-ai-video" role="tabpanel">
+      <div class="studio-grid">
+        <!-- Left Controls -->
+        <div class="surface">
+          <div class="field">
+            <div class="section-label"><span>Mode</span></div>
+            <div class="segmented" id="modeSegment">
+              <button class="seg-btn active" data-mode="t2v" id="modeT2V">Text → Video</button>
+              <button class="seg-btn" data-mode="i2v" id="modeI2V">Image → Video</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="section-label">
+              <span>Free AI Video Model (ZeroGPU)</span>
+              <span class="tiny">Verified live</span>
+            </div>
+            <div class="model-list" id="modelGrid"></div>
+          </div>
+
+          <div class="field" id="i2vUploadField" style="display:none;">
+            <div class="section-label"><span>Reference Image</span></div>
+            <div class="dropzone" id="i2vDropzone">
+              <input type="file" id="i2vFileInput" accept="image/*" style="display:none;" />
+              <img id="i2vPreviewImg" style="display:none;" alt="Uploaded source frame" />
+              <div class="dropzone-hint" id="i2vDropHint">Click or drop an image to animate it into HD video</div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="section-label">
+              <span>Prompt</span>
+              <button class="btn-ghost" id="enhancePromptBtn" type="button">Enhance prompt</button>
+            </div>
+            <textarea id="aiPrompt" placeholder="Example: A cinematic drone shot flying over Mumbai Marine Drive at golden sunset, glowing ocean waves, slow motion, crisp 4K detail…"></textarea>
+            <div class="chip-row" style="margin-top:8px;" id="styleChips"></div>
+          </div>
+
+          <div class="field">
+            <div class="section-label"><span>Aspect Ratio</span></div>
+            <div class="segmented three" id="aspectSegment">
+              <button class="seg-btn active" data-aspect="16:9">16:9 HD</button>
+              <button class="seg-btn" data-aspect="9:16">9:16 Reels</button>
+              <button class="seg-btn" data-aspect="1:1">1:1 Square</button>
+            </div>
+          </div>
+
+          <div class="row-2 field">
+            <div>
+              <div class="section-label"><span>Duration</span></div>
+              <div class="range-row">
+                <input type="range" id="aiDuration" min="2" max="5" step="0.5" value="3" />
+                <span class="mono-val" id="aiDurationVal">3.0s</span>
+              </div>
+            </div>
+            <div>
+              <div class="section-label"><span>Seed (optional)</span></div>
+              <input type="number" id="aiSeed" placeholder="Random" min="-1" />
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label for="aiAutoEnhance">Model prompt enhancement</label>
+            <input type="checkbox" id="aiAutoEnhance" checked style="accent-color:var(--accent); width:16px; height:16px;" />
+          </div>
+
+          <div class="divider"></div>
+
+          <button class="btn btn-primary btn-block" id="generateAiVideoBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            <span id="generateBtnLabel">Generate HD AI Video (Free)</span>
+          </button>
+
+          <button class="btn btn-block" id="openSpaceDirectBtn" style="margin-top:8px;">
+            Copy Prompt &amp; Open Live Free Space ↗
+          </button>
+
+          <div id="aiVideoAlert"></div>
+        </div>
+
+        <!-- Right Output Stage -->
+        <div>
+          <div class="stage-wrap">
+            <div class="stage-viewport" id="aiStageViewport">
+              <div class="empty-stage" id="aiEmptyState">
+                <div class="empty-stage-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+                    <path d="m10 9 5 3-5 3V9z"></path>
+                  </svg>
+                </div>
+                <h2>Ready to direct your first HD clip</h2>
+                <p>Pick a free ZeroGPU model like <strong>LTX-2.5 HD + Audio</strong>, describe a scene, and generate a real AI video with zero subscription.</p>
+              </div>
+              <video id="aiResultVideo" controls playsinline loop style="display:none;"></video>
+              <div class="gen-overlay" id="aiGenOverlay">
+                <div class="spinner"></div>
+                <div id="aiGenStatus" style="font-weight:600; font-size:15px;">Connecting to ZeroGPU…</div>
+                <div class="muted" id="aiGenTimer" style="margin-top:4px; font-family:var(--font-mono);">0s elapsed</div>
+                <div class="muted" style="margin-top:10px; max-width:320px;">Free shared GPU queues usually take 30–120 seconds. Don't close this tab.</div>
+              </div>
+            </div>
+            <div class="stage-bar">
+              <div>
+                <div id="aiMetaTitle" style="font-weight:600; font-size:13px;">No clip generated yet</div>
+                <div id="aiMetaSub" class="tiny" style="font-family:var(--font-mono);">LTX-2.5 · 1472×832 · Free ZeroGPU</div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" id="copyEnhancedBtn">Copy Prompt</button>
+                <a class="btn btn-sm btn-primary" id="downloadAiVideoBtn" href="#" download style="display:none;">Download MP4</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="banner" id="bridgeTipBanner" style="display:none;">
+            <div>
+              <strong>Running in standalone browser mode:</strong> You can click <em>"Copy Prompt &amp; Open Live Free Space"</em> to generate right away for free on Hugging Face, OR run <code>bash start.sh</code> / <code>start.bat</code> (zero GPU needed) so this app generates and saves HD MP4s directly inside this player.
+            </div>
+          </div>
+
+          <div class="surface" style="margin-top:16px;">
+            <div class="section-label"><span>Quick Cinema Prompt Starters</span></div>
+            <div class="chip-row" id="starterPrompts"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: INSTANT HD STORYBOARD STUDIO -->
+    <section class="panel-view" id="view-storyboard" role="tabpanel">
+      <div class="studio-grid">
+        <!-- Left Scene Controls -->
+        <div class="surface">
+          <div class="section-label">
+            <span>Scenes (Instant HD Export)</span>
+            <button class="btn btn-sm" id="addSceneBtn">+ Add Scene</button>
+          </div>
+          <p class="muted" style="margin:0 0 12px;">Generate free AI images via Pollinations Classic (no API key, 1 image / 45s) or upload your own photos. Export real 720p/1080p animated video directly in your browser.</p>
+
+          <div class="scene-list" id="sceneList"></div>
+
+          <div class="divider"></div>
+
+          <div class="row-2 field">
+            <div>
+              <div class="section-label"><span>Export Quality</span></div>
+              <select id="sbResolution">
+                <option value="1280x720">720p HD (1280×720)</option>
+                <option value="1920x1080" selected>1080p Full HD (1920×1080)</option>
+                <option value="720x1280">Reels HD (720×1280)</option>
+                <option value="1080x1920">Reels Full HD (1080×1920)</option>
+              </select>
+            </div>
+            <div>
+              <div class="section-label"><span>Color Grade</span></div>
+              <select id="sbGrade">
+                <option value="cinema">Teal &amp; Orange</option>
+                <option value="golden">Golden Hour</option>
+                <option value="moody">Moody Film</option>
+                <option value="noir">Noir B&amp;W</option>
+                <option value="vivid">Vivid Pop</option>
+                <option value="none">Original</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2 field">
+            <div>
+              <div class="section-label"><span>Atmosphere FX</span></div>
+              <select id="sbFx">
+                <option value="dust">Floating Dust</option>
+                <option value="embers">Fire Embers</option>
+                <option value="rain">Cinema Rain</option>
+                <option value="snow">Soft Snow</option>
+                <option value="none">Clean (None)</option>
+              </select>
+            </div>
+            <div>
+              <div class="section-label"><span>Transition</span></div>
+              <select id="sbTransition">
+                <option value="crossfade">Crossfade</option>
+                <option value="dip">Dip to Black</option>
+                <option value="zoom">Zoom Fade</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="switch-row">
+            <label for="sbVignette">Cinematic vignette &amp; subtle letterbox</label>
+            <input type="checkbox" id="sbVignette" checked style="accent-color:var(--accent); width:16px; height:16px;" />
+          </div>
+
+          <div id="pollinationsCooldown" class="tiny" style="margin:6px 0 12px; min-height:16px;"></div>
+
+          <div class="row-2">
+            <button class="btn" id="sbPlayBtn">Preview</button>
+            <button class="btn btn-primary" id="sbExportBtn">Export HD Video</button>
+          </div>
+        </div>
+
+        <!-- Right Canvas Stage -->
+        <div>
+          <div class="stage-wrap">
+            <div class="stage-viewport" id="sbStageViewport">
+              <canvas id="sbCanvas" width="1280" height="720"></canvas>
+              <div class="gen-overlay" id="sbExportOverlay">
+                <div class="spinner"></div>
+                <div id="sbExportStatus" style="font-weight:600; font-size:15px;">Rendering HD Video…</div>
+                <div class="progress-track"><div class="progress-fill" id="sbProgressFill"></div></div>
+                <div class="muted" id="sbExportPct" style="margin-top:8px; font-family:var(--font-mono);">0%</div>
+              </div>
+            </div>
+            <div class="stage-bar">
+              <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:180px;">
+                <span class="mono-val" id="sbTimeLabel" style="text-align:left; min-width:68px;">0.0s / 0.0s</span>
+                <input type="range" id="sbScrubber" min="0" max="1000" value="0" aria-label="Timeline scrubber" />
+              </div>
+              <div class="tiny" id="sbFormatLabel" style="font-family:var(--font-mono);">30 fps · MediaRecorder</div>
+            </div>
+          </div>
+
+          <div class="surface" style="margin-top:16px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+            <div>
+              <div style="font-weight:600; font-size:13px;">Zero-wait tip</div>
+              <div class="muted">You can mix free Pollinations AI images with your own photos or built-in cinema backdrops — export happens 100% locally in your browser with no watermark.</div>
+            </div>
+            <button class="btn btn-sm" id="sbFillPresetsBtn">Load Demo Scenes</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: GALLERY & FREE TOOLS -->
+    <section class="panel-view" id="view-gallery" role="tabpanel">
+      <div class="section-label" style="margin-bottom:12px;">
+        <span>Saved HD Clips</span>
+        <button class="btn btn-sm" id="refreshGalleryBtn">Refresh</button>
+      </div>
+      <div id="galleryGrid" class="grid-cards" style="margin-bottom:28px;"></div>
+
+      <div class="section-label" style="margin-bottom:12px;">
+        <span>Verified Free Online AI Video Backups</span>
+      </div>
+      <div class="grid-cards">
+        <div class="surface">
+          <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Lightricks LTX-2.5 (ZeroGPU)</div>
+          <div class="muted" style="margin-bottom:10px;">Official open-weight HD video + synchronized audio generator running on free shared A10G GPUs.</div>
+          <a class="btn btn-sm" href="https://huggingface.co/spaces/Lightricks/LTX-2.5" target="_blank" rel="noopener">Open Space ↗</a>
+        </div>
+        <div class="surface">
+          <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Lightricks LTX-2.3 (ZeroGPU)</div>
+          <div class="muted" style="margin-bottom:10px;">Generates crisp 1536×1024 cinematic clips from text or reference images with zero login required.</div>
+          <a class="btn btn-sm" href="https://huggingface.co/spaces/Lightricks/LTX-2-3" target="_blank" rel="noopener">Open Space ↗</a>
+        </div>
+        <div class="surface">
+          <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Wan 2.2 Lightning (I2V)</div>
+          <div class="muted" style="margin-bottom:10px;">Fast 6-step image-to-video animation on Hugging Face ZeroGPU — awesome for realistic motion from photos.</div>
+          <a class="btn btn-sm" href="https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster" target="_blank" rel="noopener">Open Space ↗</a>
+        </div>
+        <div class="surface">
+          <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Google Flow (Veo 3.1 Lite)</div>
+          <div class="muted" style="margin-bottom:10px;">Free daily credits (~5 clips/day with sound) on Google's filmmaking web app using your Google account.</div>
+          <a class="btn btn-sm" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Open Google Flow ↗</a>
+        </div>
+        <div class="surface">
+          <div style="font-weight:600; font-size:14px; margin-bottom:4px;">Dreamina (Seedance)</div>
+          <div class="muted" style="margin-bottom:10px;">Offers daily free credits for short 720p AI video clips, image-to-video, and creative avatars.</div>
+          <a class="btn btn-sm" href="https://dreamina.capcut.com/" target="_blank" rel="noopener">Open Dreamina ↗</a>
+        </div>
+        <div class="surface">
+          <div style="font-weight:600; font-size:14px; margin-bottom:4px;">LTX-Video Distilled (Fast)</div>
+          <div class="muted" style="margin-bottom:10px;">Lighter, faster official distilled video Space when the main LTX-2.5 queue is busy.</div>
+          <a class="btn btn-sm" href="https://huggingface.co/spaces/Lightricks/ltx-video-distilled" target="_blank" rel="noopener">Open Space ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="settingsTitle">Studio Settings</h3>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="Close">✕</button>
+      </div>
+      <div class="field">
+        <div class="section-label"><span>Optional Free Hugging Face Token</span></div>
+        <input type="password" id="hfTokenInput" placeholder="hf_…" autocomplete="off" />
+        <p class="muted" style="margin:6px 0 0;">
+          Not required! Works anonymously for free. Adding a free token from <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">huggingface.co/settings/tokens</a> increases your daily ZeroGPU quota. Stored only in this browser tab.
+        </p>
+      </div>
+      <div class="field">
+        <div class="section-label"><span>Negative Prompt</span></div>
+        <input type="text" id="negativePromptInput" value="worst quality, blurry, jittery, distorted, static, watermark, text overlay, deformed limbs" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-sm" id="clearTokenBtn">Clear Token</button>
+        <button class="btn btn-sm btn-primary" id="saveSettingsBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // Verified Free ZeroGPU Models Catalog
+    // =========================================================================
+    const MODEL_CATALOG = [
+      {
+        id: 'ltx-2.5',
+        name: 'LTX-2.5 HD + Audio',
+        space: 'Lightricks/LTX-2.5',
+        spaceUrl: 'https://huggingface.co/spaces/Lightricks/LTX-2.5',
+        badge: 'HD + Sound',
+        modes: ['t2v', 'i2v'],
+        resolutions: { '16:9': '1472×832', '9:16': '832×1472', '1:1': '1024×1024' },
+        desc: 'Official Lightricks HD video with synchronized AI audio.'
+      },
+      {
+        id: 'ltx-2.3',
+        name: 'LTX-2.3 Cinema HD',
+        space: 'Lightricks/LTX-2-3',
+        spaceUrl: 'https://huggingface.co/spaces/Lightricks/LTX-2-3',
+        badge: '1536×1024',
+        modes: ['t2v', 'i2v'],
+        resolutions: { '16:9': '1536×1024', '9:16': '1024×1536', '1:1': '1024×1024' },
+        desc: 'Sharp widescreen & vertical cinematic generation.'
+      },
+      {
+        id: 'ltx-distilled',
+        name: 'LTX Distilled Fast',
+        space: 'Lightricks/ltx-video-distilled',
+        spaceUrl: 'https://huggingface.co/spaces/Lightricks/ltx-video-distilled',
+        badge: 'Fast',
+        modes: ['t2v', 'i2v'],
+        resolutions: { '16:9': '768×512', '9:16': '512×768', '1:1': '640×640' },
+        desc: 'Faster renders when big queues are crowded.'
+      },
+      {
+        id: 'wan-2.2-fast',
+        name: 'Wan 2.2 Lightning',
+        space: 'zerogpu-aoti/wan2-2-fp8da-aoti-faster',
+        spaceUrl: 'https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster',
+        badge: 'Best I2V',
+        modes: ['i2v'],
+        resolutions: { '16:9': '1280×720', '9:16': '720×1280', '1:1': '960×960' },
+        desc: 'Image-to-Video specialist — 6-step smooth motion.'
+      }
+    ];
+
+    const STYLE_PRESETS = [
+      { label: 'Cinematic 4K', suffix: ', shot on ARRI Alexa 35mm lens, shallow depth of field, dramatic volumetric lighting, subtle film grain, smooth slow camera push-in, photorealistic cinema quality' },
+      { label: 'Drone Aerial', suffix: ', smooth sweeping FPV drone aerial shot, golden hour sunlight, expansive atmospheric depth, ultra-crisp landscape detail, steady cinematic glide' },
+      { label: 'Anime Film', suffix: ', Makoto Shinkai inspired theatrical anime style, lush painted clouds, glowing light rays, fluid expressive motion, vibrant hand-crafted atmosphere' },
+      { label: 'Cyberpunk Neon', suffix: ', rain-slicked futuristic city streets at night, glowing amber and cyan neon reflections, moody fog, anamorphic lens flare, dynamic tracking shot' },
+      { label: 'Slow-Mo Nature', suffix: ', ultra-slow motion 120fps nature documentary footage, crisp water droplets and ambient light, gentle handheld drift, National Geographic cinematography' },
+      { label: 'Realistic Portrait', suffix: ', intimate medium close-up, natural soft window light, lifelike skin detail and gentle movement, cinematic bokeh background, 85mm prime lens' }
+    ];
+
+    const STARTER_PROMPTS = [
+      'A cinematic drone shot soaring over misty Himalayan mountains at sunrise, golden clouds parting below',
+      'Rainy Tokyo alleyway at night with warm lantern reflections rippling on wet pavement, gentle camera dolly forward',
+      'A classic red sports car cruising along a coastal highway at sunset, ocean spray catching amber light',
+      'A lone astronaut standing on an icy alien ridge watching two glowing moons rise over the horizon',
+      'Slow-motion close-up of hot masala chai pouring into a glass kulhad in a warm monsoon street stall'
+    ];
+
+    // =========================================================================
+    // State
+    // =========================================================================
+    const state = {
+      backendOnline: false,
+      hasGradioClient: false,
+      mode: 't2v',
+      selectedModel: 'ltx-2.5',
+      aspect: '16:9',
+      activeStyle: null,
+      i2vImageData: null,
+      hfToken: sessionStorage.getItem('cinefree_hf_token') || '',
+      localGallery: [],
+      serverGallery: [],
+      timerInterval: null,
+      // Storyboard
+      scenes: [],
+      sbPlaying: false,
+      sbPlayTime: 0,
+      sbRafId: null,
+      sbLastTs: 0,
+      sbExporting: false,
+      particles: [],
+      lastPollinationsAt: 0,
+      cooldownTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // =========================================================================
+    // Tabs & Settings
+    // =========================================================================
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        });
+        document.querySelectorAll('.panel-view').forEach((p) => {
+          p.classList.toggle('active', p.id === `view-${target}`);
+        });
+        if (target === 'gallery') renderGallery();
+        if (target === 'storyboard') {
+          resizeSbCanvasForDisplay();
+          drawStoryboardFrame(state.sbPlayTime);
+        }
+      });
+    });
+
+    $('openSettingsBtn').addEventListener('click', () => {
+      $('hfTokenInput').value = state.hfToken;
+      $('settingsModal').classList.add('open');
+    });
+    $('closeSettingsBtn').addEventListener('click', () => $('settingsModal').classList.remove('open'));
+    $('settingsModal').addEventListener('click', (e) => {
+      if (e.target === $('settingsModal')) $('settingsModal').classList.remove('open');
+    });
+    $('saveSettingsBtn').addEventListener('click', () => {
+      state.hfToken = $('hfTokenInput').value.trim();
+      if (state.hfToken) sessionStorage.setItem('cinefree_hf_token', state.hfToken);
+      else sessionStorage.removeItem('cinefree_hf_token');
+      $('settingsModal').classList.remove('open');
+      showToast('Settings saved for this tab');
+    });
+    $('clearTokenBtn').addEventListener('click', () => {
+      $('hfTokenInput').value = '';
+      state.hfToken = '';
+      sessionStorage.removeItem('cinefree_hf_token');
+      showToast('Token cleared');
+    });
+
+    // =========================================================================
+    // Backend Health Check
+    // =========================================================================
+    async function checkBackend() {
+      const chip = $('backendStatusChip');
+      const txt = $('backendStatusText');
+      if (location.protocol === 'file:') {
+        state.backendOnline = false;
+        chip.classList.remove('online');
+        txt.textContent = 'Standalone mode';
+        $('bridgeTipBanner').style.display = 'flex';
+        return;
+      }
+      try {
+        const res = await fetch('/api/health', { cache: 'no-store' });
+        if (!res.ok) throw new Error('not ok');
+        const data = await res.json();
+        state.backendOnline = true;
+        state.hasGradioClient = !!data.gradio_client;
+        if (state.hasGradioClient) {
+          chip.classList.add('online');
+          txt.textContent = 'ZeroGPU bridge ready';
+          $('bridgeTipBanner').style.display = 'none';
+          loadServerGallery();
+        } else {
+          chip.classList.remove('online');
+          txt.textContent = 'Install gradio_client';
+          $('aiVideoAlert').innerHTML = `<div class="banner error"><div>Run <code>pip install gradio_client</code> and restart <code>server.py</code> to enable direct in-app AI video generation.</div></div>`;
+        }
+      } catch {
+        state.backendOnline = false;
+        chip.classList.remove('online');
+        txt.textContent = 'Standalone mode';
+        $('bridgeTipBanner').style.display = 'flex';
+      }
+    }
+
+    // =========================================================================
+    // Tab 1: AI Video Generator Controls
+    // =========================================================================
+    function renderModels() {
+      const grid = $('modelGrid');
+      grid.innerHTML = '';
+      MODEL_CATALOG.forEach((m) => {
+        const disabledForMode = !m.modes.includes(state.mode);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `model-card ${state.selectedModel === m.id ? 'active' : ''}`;
+        if (disabledForMode) card.style.opacity = '0.45';
+        card.innerHTML = `
+          <div class="model-top">
+            <span class="model-name">${m.name}</span>
+            <span class="model-badge">${m.badge}</span>
+          </div>
+          <div class="model-desc">${m.desc}</div>
+        `;
+        card.addEventListener('click', () => {
+          state.selectedModel = m.id;
+          if (!m.modes.includes(state.mode)) {
+            setMode(m.modes[0]);
+          }
+          renderModels();
+          updateMetaPreview();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      $('modeT2V').classList.toggle('active', mode === 't2v');
+      $('modeI2V').classList.toggle('active', mode === 'i2v');
+      $('i2vUploadField').style.display = mode === 'i2v' ? 'block' : 'none';
+      const cur = MODEL_CATALOG.find((m) => m.id === state.selectedModel);
+      if (cur && !cur.modes.includes(mode)) {
+        state.selectedModel = 'ltx-2.5';
+      }
+      renderModels();
+      updateMetaPreview();
+    }
+
+    $('modeT2V').addEventListener('click', () => setMode('t2v'));
+    $('modeI2V').addEventListener('click', () => setMode('i2v'));
+
+    document.querySelectorAll('#aspectSegment .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.aspect = btn.dataset.aspect;
+        document.querySelectorAll('#aspectSegment .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        $('aiStageViewport').classList.toggle('vertical', state.aspect === '9:16');
+        updateMetaPreview();
+      });
+    });
+
+    $('aiDuration').addEventListener('input', (e) => {
+      $('aiDurationVal').textContent = `${parseFloat(e.target.value).toFixed(1)}s`;
+    });
+
+    function updateMetaPreview() {
+      const m = MODEL_CATALOG.find((x) => x.id === state.selectedModel) || MODEL_CATALOG[0];
+      const res = m.resolutions[state.aspect] || m.resolutions['16:9'];
+      if ($('aiResultVideo').style.display === 'none') {
+        $('aiMetaSub').textContent = `${m.name} · ${res} · Free ZeroGPU`;
+      }
+    }
+
+    // Style chips
+    const styleWrap = $('styleChips');
+    STYLE_PRESETS.forEach((s) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = s.label;
+      chip.addEventListener('click', () => {
+        const isActive = state.activeStyle === s.label;
+        state.activeStyle = isActive ? null : s.label;
+        styleWrap.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.textContent === state.activeStyle));
+      });
+      styleWrap.appendChild(chip);
+    });
+
+    // Starter prompts
+    const starterWrap = $('starterPrompts');
+    STARTER_PROMPTS.forEach((p) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = p.length > 48 ? p.slice(0, 48) + '…' : p;
+      chip.title = p;
+      chip.addEventListener('click', () => {
+        $('aiPrompt').value = p;
+        $('aiPrompt').focus();
+      });
+      starterWrap.appendChild(chip);
+    });
+
+    function buildFinalPrompt() {
+      const base = $('aiPrompt').value.trim();
+      if (!base) return '';
+      const preset = STYLE_PRESETS.find((s) => s.label === state.activeStyle);
+      return preset && !base.includes(preset.suffix.slice(2, 22)) ? base + preset.suffix : base;
+    }
+
+    $('enhancePromptBtn').addEventListener('click', () => {
+      const raw = $('aiPrompt').value.trim();
+      if (!raw) {
+        showToast('Type a short idea first');
+        return;
+      }
+      const preset = STYLE_PRESETS.find((s) => s.label === state.activeStyle) || STYLE_PRESETS[0];
+      if (!raw.toLowerCase().includes('cinematic') && !raw.toLowerCase().includes('lens')) {
+        $('aiPrompt').value = raw + preset.suffix;
+        showToast(`Enhanced with ${preset.label} style`);
+      } else {
+        showToast('Prompt already has cinema direction!');
+      }
+    });
+
+    $('copyEnhancedBtn').addEventListener('click', async () => {
+      const text = buildFinalPrompt() || $('aiPrompt').value.trim();
+      if (!text) return showToast('Enter a prompt first');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Enhanced prompt copied!');
+      } catch {
+        showToast('Select and copy from the prompt box');
+      }
+    });
+
+    // Image upload dropzone for I2V
+    const dz = $('i2vDropzone');
+    const fi = $('i2vFileInput');
+    dz.addEventListener('click', () => fi.click());
+    dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dz.classList.remove('drag');
+      if (e.dataTransfer.files[0]) handleI2VFile(e.dataTransfer.files[0]);
+    });
+    fi.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleI2VFile(e.target.files[0]);
+    });
+
+    function handleI2VFile(file) {
+      if (!file.type.startsWith('image/')) return showToast('Please upload an image file');
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.i2vImageData = reader.result;
+        $('i2vPreviewImg').src = reader.result;
+        $('i2vPreviewImg').style.display = 'block';
+        $('i2vDropHint').textContent = `${file.name} (click to replace)`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $('openSpaceDirectBtn').addEventListener('click', async () => {
+      const m = MODEL_CATALOG.find((x) => x.id === state.selectedModel) || MODEL_CATALOG[0];
+      const finalPrompt = buildFinalPrompt();
+      if (finalPrompt) {
+        try { await navigator.clipboard.writeText(finalPrompt); } catch {}
+      }
+      window.open(m.spaceUrl, '_blank', 'noopener');
+      showToast(finalPrompt ? `Prompt copied & opened ${m.name}!` : `Opened ${m.name}`);
+    });
+
+    // Generate AI Video via local Python ZeroGPU bridge
+    $('generateAiVideoBtn').addEventListener('click', async () => {
+      const finalPrompt = buildFinalPrompt();
+      $('aiVideoAlert').innerHTML = '';
+
+      if (!finalPrompt) {
+        showToast('Please enter a video prompt first');
+        $('aiPrompt').focus();
+        return;
+      }
+
+      if (state.mode === 'i2v' && !state.i2vImageData) {
+        showToast('Upload a reference image for Image → Video mode');
+        return;
+      }
+
+      if (!state.backendOnline || !state.hasGradioClient) {
+        const m = MODEL_CATALOG.find((x) => x.id === state.selectedModel) || MODEL_CATALOG[0];
+        try { await navigator.clipboard.writeText(finalPrompt); } catch {}
+        $('aiVideoAlert').innerHTML = `
+          <div class="banner">
+            <div>
+              <strong>No local Python bridge detected.</strong> Your enhanced prompt was copied — click <em>"Copy Prompt &amp; Open Live Free Space"</em> to render on <strong>${m.name}</strong> right now, or launch <code>bash start.sh</code> / <code>start.bat</code> to render right inside this app.
+            </div>
+          </div>`;
+        showToast('Enhanced prompt copied!');
+        return;
+      }
+
+      const btn = $('generateAiVideoBtn');
+      const overlay = $('aiGenOverlay');
+      btn.disabled = true;
+      overlay.classList.add('active');
+      $('aiGenStatus').textContent = 'Submitting job to free ZeroGPU…';
+      const t0 = Date.now();
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        const s = Math.floor((Date.now() - t0) / 1000);
+        $('aiGenTimer').textContent = `${s}s elapsed`;
+      }, 1000);
+
+      try {
+        const res = await fetch('/api/generate-video', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: state.selectedModel,
+            mode: state.mode,
+            prompt: finalPrompt,
+            aspect: state.aspect,
+            duration: parseFloat($('aiDuration').value),
+            seed: $('aiSeed').value === '' ? null : parseInt($('aiSeed').value, 10),
+            enhance_prompt: $('aiAutoEnhance').checked,
+            negative_prompt: $('negativePromptInput').value.trim(),
+            hf_token: state.hfToken || undefined,
+            image_data: state.mode === 'i2v' ? state.i2vImageData : undefined
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to start generation');
+
+        // Poll job status
+        while (true) {
+          await new Promise((r) => setTimeout(r, 2500));
+          const jr = await fetch(`/api/jobs/${data.job_id}`, { cache: 'no-store' });
+          const job = await jr.json();
+          if (job.message) $('aiGenStatus').textContent = job.message;
+          if (job.status === 'done' && job.result) {
+            displayAiResult(job.result);
+            loadServerGallery();
+            showToast('HD AI Video ready!');
+            break;
+          }
+          if (job.status === 'error') {
+            throw new Error(job.error || job.message || 'Generation failed');
+          }
+        }
+      } catch (err) {
+        $('aiVideoAlert').innerHTML = `<div class="banner error"><div><strong>Generation error:</strong> ${escapeHtml(err.message)}</div></div>`;
+        showToast('Could not complete generation');
+      } finally {
+        clearInterval(state.timerInterval);
+        overlay.classList.remove('active');
+        btn.disabled = false;
+      }
+    });
+
+    function displayAiResult(entry) {
+      const video = $('aiResultVideo');
+      $('aiEmptyState').style.display = 'none';
+      video.src = entry.url;
+      video.style.display = 'block';
+      video.play().catch(() => {});
+      $('aiStageViewport').classList.toggle('vertical', entry.aspect === '9:16');
+      $('aiMetaTitle').textContent = entry.prompt.length > 62 ? entry.prompt.slice(0, 62) + '…' : entry.prompt;
+      $('aiMetaSub').textContent = `${entry.model} · ${entry.width}×${entry.height} · ${entry.duration}s · Seed ${entry.seed}`;
+      const dl = $('downloadAiVideoBtn');
+      dl.href = entry.url;
+      dl.download = entry.filename || 'cinefree_video.mp4';
+      dl.style.display = 'inline-flex';
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // =========================================================================
+    // Tab 2: Instant HD Storyboard Studio (Canvas + Pollinations + MediaRecorder)
+    // =========================================================================
+    const PROCEDURAL_THEMES = [
+      { id: 'sunset', name: 'Sunset City', colors: ['#120e1e', '#5a243b', '#c95c2d', '#f5a623'] },
+      { id: 'aurora', name: 'Aurora Night', colors: ['#07111a', '#0c2d3c', '#10b981', '#0ea5e9'] },
+      { id: 'desert', name: 'Golden Dunes', colors: ['#1f140d', '#7a3e1a', '#d97706', '#fde68a'] },
+      { id: 'cosmos', name: 'Deep Nebula', colors: ['#090c14', '#1d2d44', '#e07a5f', '#f4d35e'] },
+      { id: 'monsoon', name: 'Neon Rain', colors: ['#0a0f18', '#16283d', '#06b6d4', '#f59e0b'] },
+    ];
+
+    function makeScene(overrides = {}) {
+      return {
+        id: Math.random().toString(36).slice(2, 9),
+        prompt: 'Golden sunset over Mumbai skyline, dramatic clouds, warm cinema lighting',
+        caption: '',
+        motion: 'zoom-in',
+        duration: 3.5,
+        theme: PROCEDURAL_THEMES[state.scenes.length % PROCEDURAL_THEMES.length].id,
+        imageUrl: null,
+        imgEl: null,
+        loading: false,
+        ...overrides
+      };
+    }
+
+    function loadDemoScenes() {
+      state.scenes = [
+        makeScene({
+          prompt: 'Misty mountain ridge at sunrise, warm amber rays breaking through clouds',
+          caption: 'Every great story begins in silence',
+          motion: 'zoom-in',
+          duration: 3.5,
+          theme: 'sunset'
+        }),
+        makeScene({
+          prompt: 'Ocean waves beneath glowing emerald northern lights under starry sky',
+          caption: 'Chasing light beyond the horizon',
+          motion: 'pan-right',
+          duration: 3.5,
+          theme: 'aurora'
+        }),
+        makeScene({
+          prompt: 'Endless golden desert dunes at dusk, long dramatic shadows, cinema drone view',
+          caption: 'Made free in HD · CineFree AI Studio',
+          motion: 'zoom-out',
+          duration: 3.5,
+          theme: 'desert'
+        })
+      ];
+      state.sbPlayTime = 0;
+      renderScenesUI();
+      drawStoryboardFrame(0);
+      updateTimelineUI();
+    }
+
+    function getTotalDuration() {
+      return Math.max(0.1, state.scenes.reduce((sum, s) => sum + Number(s.duration || 3), 0));
+    }
+
+    function initParticles() {
+      state.particles = Array.from({ length: 70 }, () => ({
+        x: Math.random(),
+        y: Math.random(),
+        s: 0.5 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.03,
+        vy: 0.02 + Math.random() * 0.14,
+        a: 0.2 + Math.random() * 0.6
+      }));
+    }
+
+    function renderScenesUI() {
+      const list = $('sceneList');
+      list.innerHTML = '';
+      state.scenes.forEach((sc, idx) => {
+        const el = document.createElement('div');
+        el.className = 'scene-item';
+        const thumbBg = getThemeGradientCss(sc.theme);
+        el.innerHTML = `
+          <div class="scene-thumb" style="background:${thumbBg}" title="Click to upload photo">
+            <span class="scene-num">${idx + 1}</span>
+            ${sc.imgEl ? `<img src="${sc.imageUrl}" alt="Scene ${idx + 1}" />` : `<span>${sc.loading ? 'AI…' : 'BG'}</span>`}
+            <input type="file" accept="image/*" style="display:none;" />
+          </div>
+          <div class="scene-body">
+            <input type="text" class="sc-prompt" value="${escapeHtml(sc.prompt)}" placeholder="AI image prompt…" />
+            <input type="text" class="sc-caption" value="${escapeHtml(sc.caption)}" placeholder="Subtitle / caption (optional)…" />
+            <div class="scene-meta">
+              <select class="sc-motion" title="Camera motion">
+                <option value="zoom-in" ${sc.motion === 'zoom-in' ? 'selected' : ''}>Zoom In</option>
+                <option value="zoom-out" ${sc.motion === 'zoom-out' ? 'selected' : ''}>Zoom Out</option>
+                <option value="pan-left" ${sc.motion === 'pan-left' ? 'selected' : ''}>Pan Left</option>
+                <option value="pan-right" ${sc.motion === 'pan-right' ? 'selected' : ''}>Pan Right</option>
+                <option value="drift" ${sc.motion === 'drift' ? 'selected' : ''}>Slow Drift</option>
+              </select>
+              <select class="sc-dur" title="Scene duration">
+                ${[2.5, 3, 3.5, 4, 5, 6].map((d) => `<option value="${d}" ${Number(sc.duration) === d ? 'selected' : ''}>${d}s</option>`).join('')}
+              </select>
+              <button class="btn btn-sm sc-ai-btn" type="button" ${sc.loading ? 'disabled' : ''}>${sc.loading ? 'Generating…' : 'AI Image'}</button>
+              <button class="btn-ghost sc-up-btn" type="button" title="Upload image">Upload</button>
+              ${state.scenes.length > 1 ? `<button class="btn-ghost sc-del-btn" type="button" title="Delete scene" style="margin-left:auto; color:#fca5a5;">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+
+        const fileInput = el.querySelector('input[type="file"]');
+        const thumb = el.querySelector('.scene-thumb');
+        const upBtn = el.querySelector('.sc-up-btn');
+        thumb.addEventListener('click', () => fileInput.click());
+        upBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = () => setSceneImage(sc, reader.result);
+          reader.readAsDataURL(f);
+        });
+
+        el.querySelector('.sc-prompt').addEventListener('input', (e) => { sc.prompt = e.target.value; });
+        el.querySelector('.sc-caption').addEventListener('input', (e) => { sc.caption = e.target.value; drawStoryboardFrame(state.sbPlayTime); });
+        el.querySelector('.sc-motion').addEventListener('change', (e) => { sc.motion = e.target.value; drawStoryboardFrame(state.sbPlayTime); });
+        el.querySelector('.sc-dur').addEventListener('change', (e) => { sc.duration = parseFloat(e.target.value); updateTimelineUI(); });
+        el.querySelector('.sc-ai-btn').addEventListener('click', () => generateFreeSceneImage(sc));
+        const del = el.querySelector('.sc-del-btn');
+        if (del) del.addEventListener('click', () => {
+          state.scenes = state.scenes.filter((x) => x.id !== sc.id);
+          state.sbPlayTime = Math.min(state.sbPlayTime, getTotalDuration());
+          renderScenesUI();
+          drawStoryboardFrame(state.sbPlayTime);
+          updateTimelineUI();
+        });
+
+        list.appendChild(el);
+      });
+      updateTimelineUI();
+    }
+
+    function getThemeGradientCss(themeId) {
+      const t = PROCEDURAL_THEMES.find((x) => x.id === themeId) || PROCEDURAL_THEMES[0];
+      return `linear-gradient(145deg, ${t.colors[0]}, ${t.colors[1]}, ${t.colors[2]})`;
+    }
+
+    function setSceneImage(sc, url) {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        sc.imageUrl = url;
+        sc.imgEl = img;
+        sc.loading = false;
+        renderScenesUI();
+        drawStoryboardFrame(state.sbPlayTime);
+      };
+      img.onerror = () => {
+        sc.loading = false;
+        renderScenesUI();
+        showToast('Could not load generated image — retry after cooldown');
+      };
+      img.src = url;
+    }
+
+    async function generateFreeSceneImage(sc) {
+      const now = Date.now();
+      const elapsed = Math.floor((now - state.lastPollinationsAt) / 1000);
+      const waitLeft = 45 - elapsed;
+      if (state.lastPollinationsAt > 0 && waitLeft > 0) {
+        showToast(`Free API cooldown: wait ${waitLeft}s (or upload your own image)`);
+        return;
+      }
+
+      const [rw, rh] = $('sbResolution').value.split('x').map(Number);
+      const isVert = rh > rw;
+      const w = isVert ? 432 : 768;
+      const h = isVert ? 768 : 432;
+      const prompt = (sc.prompt || 'cinematic landscape at sunset').trim();
+      const seed = Math.floor(Math.random() * 999999);
+
+      sc.loading = true;
+      renderScenesUI();
+      state.lastPollinationsAt = Date.now();
+      startCooldownTick();
+
+      try {
+        if (state.backendOnline) {
+          const res = await fetch('/api/generate-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt, width: w, height: h, seed })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Image generation failed');
+          setSceneImage(sc, data.data_url);
+          showToast('AI scene image ready!');
+        } else {
+          const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+          setSceneImage(sc, url);
+          showToast('Requesting free Pollinations AI image…');
+        }
+      } catch (err) {
+        sc.loading = false;
+        renderScenesUI();
+        showToast(err.message);
+      }
+    }
+
+    function startCooldownTick() {
+      clearInterval(state.cooldownTimer);
+      state.cooldownTimer = setInterval(() => {
+        const left = 45 - Math.floor((Date.now() - state.lastPollinationsAt) / 1000);
+        if (left > 0) {
+          $('pollinationsCooldown').textContent = `Pollinations free API cooldown: ${left}s until next AI image (uploads work anytime).`;
+        } else {
+          $('pollinationsCooldown').textContent = '';
+          clearInterval(state.cooldownTimer);
+        }
+      }, 500);
+    }
+
+    $('addSceneBtn').addEventListener('click', () => {
+      state.scenes.push(makeScene());
+      renderScenesUI();
+      drawStoryboardFrame(state.sbPlayTime);
+    });
+    $('sbFillPresetsBtn').addEventListener('click', loadDemoScenes);
+
+    function resizeSbCanvasForDisplay() {
+      const [rw, rh] = $('sbResolution').value.split('x').map(Number);
+      const canvas = $('sbCanvas');
+      const isVert = rh > rw;
+      $('sbStageViewport').classList.toggle('vertical', isVert);
+      canvas.width = rw;
+      canvas.height = rh;
+    }
+
+    $('sbResolution').addEventListener('change', () => {
+      resizeSbCanvasForDisplay();
+      drawStoryboardFrame(state.sbPlayTime);
+    });
+    ['sbGrade', 'sbFx', 'sbTransition', 'sbVignette'].forEach((id) => {
+      $(id).addEventListener('change', () => drawStoryboardFrame(state.sbPlayTime));
+    });
+
+    function drawProceduralBackdrop(ctx, w, h, themeId, tNorm, absTime) {
+      const t = PROCEDURAL_THEMES.find((x) => x.id === themeId) || PROCEDURAL_THEMES[0];
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, t.colors[0]);
+      grad.addColorStop(0.55, t.colors[1]);
+      grad.addColorStop(1, t.colors[2]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Glowing sun / aurora orb
+      const cx = w * (0.3 + 0.4 * tNorm);
+      const cy = h * (themeId === 'aurora' ? 0.25 : 0.44 - 0.04 * Math.sin(absTime * 0.4));
+      const rad = Math.max(w, h) * 0.48;
+      const orb = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      orb.addColorStop(0, t.colors[3] + '88');
+      orb.addColorStop(0.35, t.colors[2] + '33');
+      orb.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb;
+      ctx.fillRect(0, 0, w, h);
+
+      // Layered atmospheric mountain silhouettes (parallax motion)
+      const shift = (tNorm - 0.5) * w * 0.1;
+      for (let layer = 0; layer < 3; layer++) {
+        const yBase = h * (0.62 + layer * 0.11);
+        const amp = h * (0.09 - layer * 0.018);
+        ctx.fillStyle = `rgba(6, 8, 12, ${0.32 + layer * 0.24})`;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        const steps = 16;
+        for (let i = 0; i <= steps; i++) {
+          const px = (i / steps) * w;
+          const wave = Math.sin(i * 0.85 + layer * 2.1 + shift * 0.012 * (layer + 1)) * amp
+            + Math.cos(i * 1.9 - layer * 1.4) * (amp * 0.4);
+          ctx.lineTo(px, yBase + wave);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    function drawSingleScene(ctx, w, h, scene, p, absTime, extraScale = 1, alpha = 1) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+
+      let scale = 1.06 * extraScale;
+      let tx = 0;
+      let ty = 0;
+      if (scene.motion === 'zoom-in') scale *= 1 + p * 0.12;
+      else if (scene.motion === 'zoom-out') scale *= 1.13 - p * 0.11;
+      else if (scene.motion === 'pan-left') { scale *= 1.12; tx = (0.04 - p * 0.08) * w; }
+      else if (scene.motion === 'pan-right') { scale *= 1.12; tx = (-0.04 + p * 0.08) * w; }
+      else if (scene.motion === 'drift') { scale *= 1.1 + p * 0.05; tx = Math.sin(p * Math.PI) * w * 0.025; ty = -p * h * 0.02; }
+
+      ctx.translate(w / 2 + tx, h / 2 + ty);
+      ctx.scale(scale, scale);
+      ctx.translate(-w / 2, -h / 2);
+
+      if (scene.imgEl && scene.imgEl.complete && scene.imgEl.naturalWidth > 0) {
+        const iw = scene.imgEl.naturalWidth;
+        const ih = scene.imgEl.naturalHeight;
+        const fit = Math.max(w / iw, h / ih);
+        const dw = iw * fit;
+        const dh = ih * fit;
+        ctx.drawImage(scene.imgEl, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      } else {
+        drawProceduralBackdrop(ctx, w, h, scene.theme, p, absTime);
+      }
+
+      ctx.restore();
+    }
+
+    function applyColorGrade(ctx, w, h, grade) {
+      if (grade === 'none') return;
+      ctx.save();
+      if (grade === 'cinema') {
+        ctx.globalCompositeOperation = 'soft-light';
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, 'rgba(14, 116, 144, 0.35)');
+        g.addColorStop(1, 'rgba(245, 158, 11, 0.38)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      } else if (grade === 'golden') {
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.2)';
+        ctx.fillRect(0, 0, w, h);
+      } else if (grade === 'moody') {
+        ctx.fillStyle = 'rgba(10, 14, 24, 0.25)';
+        ctx.fillRect(0, 0, w, h);
+      } else if (grade === 'noir') {
+        ctx.globalCompositeOperation = 'saturation';
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.fillRect(0, 0, w, h);
+      } else if (grade === 'vivid') {
+        ctx.globalCompositeOperation = 'overlay';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.restore();
+    }
+
+    function drawFx(ctx, w, h, fx, absTime) {
+      if (fx === 'none') return;
+      ctx.save();
+      state.particles.forEach((pt, idx) => {
+        const speed = fx === 'rain' ? 4.2 : fx === 'embers' ? -0.65 : fx === 'snow' ? 0.55 : 0.16;
+        const px = ((pt.x + absTime * pt.vx * (fx === 'rain' ? 0.5 : 1) + 10) % 1) * w;
+        const py = ((pt.y + absTime * pt.vy * speed + 10) % 1) * h;
+
+        if (fx === 'rain') {
+          ctx.strokeStyle = `rgba(210, 230, 255, ${pt.a * 0.4})`;
+          ctx.lineWidth = Math.max(1, w / 900);
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px - w * 0.004, py + h * 0.032);
+          ctx.stroke();
+        } else if (fx === 'embers') {
+          ctx.fillStyle = idx % 2 ? `rgba(251, 191, 36, ${pt.a * 0.85})` : `rgba(249, 115, 22, ${pt.a * 0.75})`;
+          ctx.beginPath();
+          ctx.arc(px, py, pt.s * (w / 700), 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(255, 255, 255, ${pt.a * (fx === 'snow' ? 0.75 : 0.35)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, pt.s * (w / (fx === 'snow' ? 520 : 760)), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+      ctx.restore();
+    }
+
+    function drawCaption(ctx, w, h, text, alpha) {
+      if (!text || !text.trim()) return;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      const fontSize = Math.round(Math.min(w, h) * 0.052);
+      ctx.font = `600 ${fontSize}px Inter, -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      const y = h - Math.round(h * 0.11);
+      ctx.shadowColor = 'rgba(0,0,0,0.85)';
+      ctx.shadowBlur = Math.round(fontSize * 0.45);
+      ctx.shadowOffsetY = 2;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text.trim(), w / 2, y, w * 0.86);
+      ctx.restore();
+    }
+
+    function drawStoryboardFrame(timeSec) {
+      const canvas = $('sbCanvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (!state.scenes.length) return;
+      const total = getTotalDuration();
+      const t = Math.max(0, Math.min(total - 0.001, timeSec));
+
+      let acc = 0;
+      let idx = 0;
+      for (let i = 0; i < state.scenes.length; i++) {
+        const d = Number(state.scenes[i].duration || 3);
+        if (t < acc + d || i === state.scenes.length - 1) {
+          idx = i;
+          break;
+        }
+        acc += d;
+      }
+
+      const scene = state.scenes[idx];
+      const dur = Number(scene.duration || 3);
+      const localT = t - acc;
+      const p = Math.max(0, Math.min(1, localT / dur));
+      const transDur = Math.min(0.65, dur * 0.25);
+      const transMode = $('sbTransition').value;
+
+      if (transMode === 'dip' && (localT < transDur || dur - localT < transDur)) {
+        const fade = localT < transDur ? localT / transDur : (dur - localT) / transDur;
+        drawSingleScene(ctx, w, h, scene, p, timeSec, 1, 1);
+        ctx.fillStyle = `rgba(0,0,0,${1 - fade})`;
+        ctx.fillRect(0, 0, w, h);
+      } else if (idx < state.scenes.length - 1 && dur - localT < transDur) {
+        const blend = 1 - (dur - localT) / transDur;
+        const nextScene = state.scenes[idx + 1];
+        drawSingleScene(ctx, w, h, scene, p, timeSec, transMode === 'zoom' ? 1 + blend * 0.08 : 1, 1);
+        drawSingleScene(ctx, w, h, nextScene, 0, timeSec, transMode === 'zoom' ? 1.06 - blend * 0.06 : 1, blend);
+      } else {
+        drawSingleScene(ctx, w, h, scene, p, timeSec, 1, 1);
+      }
+
+      applyColorGrade(ctx, w, h, $('sbGrade').value);
+      drawFx(ctx, w, h, $('sbFx').value, timeSec);
+
+      if ($('sbVignette').checked) {
+        const vig = ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.72);
+        vig.addColorStop(0, 'transparent');
+        vig.addColorStop(1, 'rgba(0,0,0,0.58)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
+
+        if (w > h) {
+          const bar = Math.round(h * 0.045);
+          ctx.fillStyle = 'rgba(0,0,0,0.9)';
+          ctx.fillRect(0, 0, w, bar);
+          ctx.fillRect(0, h - bar, w, bar);
+        }
+      }
+
+      const capAlpha = Math.min(1, localT / 0.35, (dur - localT) / 0.35);
+      drawCaption(ctx, w, h, scene.caption, capAlpha);
+    }
+
+    function updateTimelineUI() {
+      const total = getTotalDuration();
+      $('sbTimeLabel').textContent = `${state.sbPlayTime.toFixed(1)}s / ${total.toFixed(1)}s`;
+      $('sbScrubber').value = Math.round((state.sbPlayTime / total) * 1000);
+    }
+
+    function sbTick(ts) {
+      if (!state.sbPlaying) return;
+      if (!state.sbLastTs) state.sbLastTs = ts;
+      const dt = (ts - state.sbLastTs) / 1000;
+      state.sbLastTs = ts;
+      const total = getTotalDuration();
+      state.sbPlayTime += dt;
+      if (state.sbPlayTime >= total) state.sbPlayTime = 0;
+      drawStoryboardFrame(state.sbPlayTime);
+      updateTimelineUI();
+      state.sbRafId = requestAnimationFrame(sbTick);
+    }
+
+    $('sbPlayBtn').addEventListener('click', () => {
+      state.sbPlaying = !state.sbPlaying;
+      $('sbPlayBtn').textContent = state.sbPlaying ? 'Pause' : 'Preview';
+      if (state.sbPlaying) {
+        state.sbLastTs = 0;
+        state.sbRafId = requestAnimationFrame(sbTick);
+      } else {
+        cancelAnimationFrame(state.sbRafId);
+      }
+    });
+
+    $('sbScrubber').addEventListener('input', (e) => {
+      state.sbPlayTime = (parseInt(e.target.value, 10) / 1000) * getTotalDuration();
+      drawStoryboardFrame(state.sbPlayTime);
+      updateTimelineUI();
+    });
+
+    // Export real HD Video via MediaRecorder
+    $('sbExportBtn').addEventListener('click', async () => {
+      if (state.sbExporting) return;
+      if (typeof MediaRecorder === 'undefined') {
+        return showToast('Your browser does not support MediaRecorder video export');
+      }
+
+      state.sbPlaying = false;
+      $('sbPlayBtn').textContent = 'Preview';
+      cancelAnimationFrame(state.sbRafId);
+      state.sbExporting = true;
+      resizeSbCanvasForDisplay();
+
+      const canvas = $('sbCanvas');
+      const fps = 30;
+      const total = getTotalDuration();
+      const totalFrames = Math.ceil(total * fps);
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1.42E01E',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      const mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      $('sbFormatLabel').textContent = `30 fps · ${ext.toUpperCase()}`;
+
+      const stream = canvas.captureStream(fps);
+      const recorder = new MediaRecorder(stream, {
+        ...(mimeType ? { mimeType } : {}),
+        videoBitsPerSecond: canvas.width >= 1920 ? 10_000_000 : 6_000_000
+      });
+
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+      const donePromise = new Promise((resolve) => {
+        recorder.onstop = resolve;
+      });
+
+      $('sbExportOverlay').classList.add('active');
+      $('sbExportStatus').textContent = `Rendering ${canvas.width}×${canvas.height} ${ext.toUpperCase()}…`;
+      recorder.start();
+
+      const startWall = performance.now();
+      for (let f = 0; f <= totalFrames; f++) {
+        const simTime = (f / fps);
+        drawStoryboardFrame(simTime);
+        const pct = Math.min(100, Math.round((f / totalFrames) * 100));
+        $('sbProgressFill').style.width = `${pct}%`;
+        $('sbExportPct').textContent = `${pct}%`;
+        const targetWall = startWall + (f * 1000) / fps;
+        const sleepMs = Math.max(0, targetWall - performance.now());
+        await new Promise((r) => setTimeout(r, sleepMs));
+      }
+
+      recorder.stop();
+      await donePromise;
+
+      const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const filename = `cinefree_hd_${canvas.width}x${canvas.height}_${Date.now()}.${ext}`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+
+      state.localGallery.unshift({
+        url,
+        filename,
+        model: 'HD Storyboard Export',
+        width: canvas.width,
+        height: canvas.height,
+        duration: total.toFixed(1),
+        prompt: state.scenes.map((s) => s.caption || s.prompt).filter(Boolean).join(' · ') || 'Custom HD Video'
+      });
+
+      $('sbExportOverlay').classList.remove('active');
+      state.sbExporting = false;
+      drawStoryboardFrame(0);
+      showToast(`Exported ${filename}!`);
+    });
+
+    // =========================================================================
+    // Tab 3: Gallery
+    // =========================================================================
+    async function loadServerGallery() {
+      if (!state.backendOnline) return;
+      try {
+        const res = await fetch('/api/gallery', { cache: 'no-store' });
+        const data = await res.json();
+        state.serverGallery = data.items || [];
+        renderGallery();
+      } catch {}
+    }
+
+    $('refreshGalleryBtn').addEventListener('click', () => {
+      loadServerGallery();
+      renderGallery();
+    });
+
+    function renderGallery() {
+      const grid = $('galleryGrid');
+      const all = [...state.localGallery, ...state.serverGallery];
+      if (!all.length) {
+        grid.innerHTML = `<div class="surface" style="grid-column:1/-1; text-align:center; padding:32px;">
+          <div style="font-weight:600; margin-bottom:4px;">No saved HD videos yet</div>
+          <div class="muted">Generate a clip in AI Video or export a storyboard video and it will appear here.</div>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = '';
+      all.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'media-card';
+        card.innerHTML = `
+          <video src="${item.url}" controls playsinline preload="metadata"></video>
+          <div class="media-card-body">
+            <div class="media-card-title">${escapeHtml((item.prompt || '').slice(0, 72))}</div>
+            <div class="media-card-meta">${escapeHtml(item.model)} · ${item.width}×${item.height} · ${item.duration}s</div>
+            <div style="margin-top:auto; padding-top:8px;">
+              <a class="btn btn-sm btn-primary" href="${item.url}" download="${escapeHtml(item.filename)}">Download</a>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Boot
+    renderModels();
+    initParticles();
+    loadDemoScenes();
+    resizeSbCanvasForDisplay();
+    drawStoryboardFrame(0);
+    checkBackend();
+  </script>
+</body>
+</html>
