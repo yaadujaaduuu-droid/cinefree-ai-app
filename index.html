@@ -668,7 +668,10 @@
             Copy Prompt &amp; Generate Free ↗
           </button>
           <p class="muted mt-2" style="margin-bottom:0;">
-            Prompt automatically copy ho jayega aur selected free **Hugging Face ZeroGPU** app phone ke browser mein khul jayega — wahan bas paste karke HD AI video bana lo (no paid key needed).
+            Prompt automatically copy ho jayega aur selected free generator phone ke browser mein khul jayega — wahan bas paste karke HD AI video bana lo.
+          </p>
+          <p class="muted mt-2" style="margin-bottom:0; color:#fcd34d; font-size:11.5px;">
+            <strong>$9 popup kyun aata hai?</strong> Woh Hugging Face PRO ka popup hai. Free account se sign in karo (<strong>₹0, 5 min/day personal quota</strong>) — bina login sirf 2 min shared IP quota milta hai. Ya neeche <strong>Google Flow / PixVerse</strong> use karo!
           </p>
         </div>
 
@@ -713,8 +716,15 @@
           </div>
           <div class="tool-row">
             <div>
+              <div style="font-weight:600; font-size:13.5px;">PixVerse AI</div>
+              <div class="muted">30 free credits every day (+60 starter)</div>
+            </div>
+            <a class="btn btn-sm" href="https://app.pixverse.ai/" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+          <div class="tool-row">
+            <div>
               <div style="font-weight:600; font-size:13.5px;">Lightricks LTX-2.5</div>
-              <div class="muted">Free HD AI video + audio (ZeroGPU)</div>
+              <div class="muted">Free with HF login (5 min/day ZeroGPU)</div>
             </div>
             <a class="btn btn-sm" href="https://huggingface.co/spaces/Lightricks/LTX-2.5" target="_blank" rel="noopener">Open ↗</a>
           </div>
@@ -808,10 +818,11 @@
     ];
 
     const MODELS = [
-      { id: 'ltx-2.5', name: 'LTX-2.5 HD + Audio', badge: 'HD + Sound', url: 'https://huggingface.co/spaces/Lightricks/LTX-2.5', desc: 'Text & photo → crisp HD video with synchronized audio.' },
-      { id: 'ltx-2.3', name: 'LTX-2.3 Cinema HD', badge: '1536×1024', url: 'https://huggingface.co/spaces/Lightricks/LTX-2-3', desc: 'Widescreen or 9:16 vertical cinematic AI video.' },
-      { id: 'wan-2.2', name: 'Wan 2.2 Lightning', badge: 'Best I2V', url: 'https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster', desc: 'Upload any phone photo for smooth realistic motion.' },
-      { id: 'ltx-fast', name: 'LTX Distilled Fast', badge: 'Fast', url: 'https://huggingface.co/spaces/Lightricks/ltx-video-distilled', desc: 'Quicker renders when main queues are busy.' },
+      { id: 'google-flow', name: 'Google Flow (Veo 3.1)', badge: '50/day FREE', url: 'https://labs.google/fx/tools/flow', desc: 'Daily free credits (~5 clips/day with sound). Use normal Google login — no card.' },
+      { id: 'pixverse', name: 'PixVerse AI', badge: '30/day FREE', url: 'https://app.pixverse.ai/', desc: 'Daily free credits (60 starter + 30/day). Easy mobile text & photo to video.' },
+      { id: 'ltx-2.5', name: 'LTX-2.5 HD + Audio', badge: 'HF Free Login', url: 'https://huggingface.co/spaces/Lightricks/LTX-2.5', desc: 'Sign in with a FREE Hugging Face account (5 min/day) to avoid $9 PRO popup.' },
+      { id: 'ltx-2.3', name: 'LTX-2.3 Cinema HD', badge: 'HF Free Login', url: 'https://huggingface.co/spaces/Lightricks/LTX-2-3', desc: 'Widescreen or 9:16 vertical AI video. Use free HF login for personal quota.' },
+      { id: 'wan-2.2', name: 'Wan 2.2 Lightning', badge: 'Best I2V', url: 'https://huggingface.co/spaces/zerogpu-aoti/wan2-2-fp8da-aoti-faster', desc: 'Animate any phone photo into smooth video. Use free HF login.' },
     ];
 
     const STYLES = [
